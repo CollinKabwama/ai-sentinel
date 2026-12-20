@@ -67,7 +67,8 @@ final class KitReferenceCorpusMaintainer {
                 scenarioJson,
                 entry.seed(),
                 spec.generatorBuildId(),
-                corpusDir
+                corpusDir,
+                "0.5.0"
             );
 
             ScenarioDocument scenario = ScenarioDocumentParser.parse(scenarioJson);

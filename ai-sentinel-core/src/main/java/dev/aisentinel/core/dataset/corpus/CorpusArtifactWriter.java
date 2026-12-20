@@ -29,7 +29,8 @@ final class CorpusArtifactWriter {
         String scenarioJson,
         String seed,
         String generatorBuildId,
-        CompiledCorpus compiled
+        CompiledCorpus compiled,
+        String packagingVersion
     ) throws IOException {
         Files.createDirectories(outputDirectory);
         Path eventsPath = outputDirectory.resolve(CorpusGeneratorSchemas.EVENTS_FILE_NAME);
@@ -54,7 +55,7 @@ final class CorpusArtifactWriter {
         try (EvaluationDatasetWriter writer = new EvaluationDatasetWriter(
             outputDirectory,
             corpusId,
-            "0.5.0",
+            packagingVersion,
             scenario.featureSchemaVersion(),
             "1",
             CorpusGeneratorSchemas.SOURCE_CLASSIFICATION,

@@ -7,7 +7,7 @@
     <parent>
         <groupId>dev.aisentinel</groupId>
         <artifactId>ai-sentinel</artifactId>
-        <version>0.5.0</version>
+        <version>0.6.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -63,7 +63,27 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes><include>**/kit-software.properties</include></includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <excludes><exclude>**/kit-software.properties</exclude></excludes>
+            </resource>
+        </resources>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <project.version>${project.version}</project.version>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
@@ -142,10 +162,9 @@
                                         <onlyModified>false</onlyModified>
                                         <breakBuildOnBinaryIncompatibleModifications>true</breakBuildOnBinaryIncompatibleModifications>
                                         <breakBuildOnSourceIncompatibleModifications>true</breakBuildOnSourceIncompatibleModifications>
-                                        <ignoreMissingClasses>true</ignoreMissingClasses>
+                                        <ignoreMissingClasses>false</ignoreMissingClasses>
                                         <!--
-                                          Compatibility baseline is published 0.3.0.
-                                          Prior 0.2.0-era quarantine-method exclude removed after retarget.
+                                          Compatibility baseline is published 0.5.0.
                                         -->
                                     </parameter>
                                 </configuration>
