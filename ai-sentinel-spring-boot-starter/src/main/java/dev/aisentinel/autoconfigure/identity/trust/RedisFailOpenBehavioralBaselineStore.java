@@ -98,7 +98,7 @@ public final class RedisFailOpenBehavioralBaselineStore implements BehavioralBas
     private final long ttlMs;
     private final long commandTimeoutMs;
     private final SentinelMetrics metrics;
-    private final ObjectMapper json = new ObjectMapper().setSerializationInclusion(JsonInclude.Include.NON_NULL);
+    private final ObjectMapper json = new ObjectMapper().setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
     private final ExecutorService redisCommandExecutor;
 
     /**

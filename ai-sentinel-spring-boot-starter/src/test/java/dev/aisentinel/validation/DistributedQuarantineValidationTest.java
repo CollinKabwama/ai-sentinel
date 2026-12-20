@@ -61,7 +61,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * {@link CompositeEnforcementHandler} (writer → primary {@link StringRedisTemplate}). Node B is modeled as a
  * <strong>second Lettuce client</strong> to the same Redis plus a separately constructed
  * {@link ClusterAwareEnforcementHandler} and {@link SentinelFilter} (see enforcement test). Requires Docker for
- * Testcontainers; tests are skipped when Docker is unavailable.
+ * Testcontainers; local runs skip when Docker is unavailable, while CI requires Docker.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @Testcontainers(disabledWithoutDocker = true)

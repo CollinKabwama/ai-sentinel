@@ -15,9 +15,9 @@ Canonical feature order for schema `"1"`:
 1. `requestsPerWindow`
    Rolling request count within the baseline TTL window. Type: decimal. Unit: count.
 2. `endpointEntropy`
-   Natural-log entropy over recent endpoints for the evaluated identity. Type: decimal. Unit: nats.
+   Natural-log entropy over the evaluated identity's cumulative hashed endpoint histogram. Counts are not a recency window: each observed endpoint increments a 16-bucket hash slot, and idle identity entries may later be evicted by TTL/max-key bounds. Type: decimal. Unit: nats.
 3. `endpointConcentration`
-   Maximum endpoint share in the same recent endpoint histogram. Type: decimal. Unit: ratio.
+   Maximum endpoint share in the same cumulative per-identity hashed histogram. Type: decimal. Unit: ratio.
 4. `tokenAgeSeconds`
    Seconds since `X-Token-Issued-At` when available. `-1` means missing, invalid, overflow, or materially future. Type: decimal. Unit: seconds.
 5. `parameterCount`

@@ -15,7 +15,7 @@ final class ResourceBenchmarkResultWriter {
     private static final ObjectMapper JSON = new ObjectMapper()
         .findAndRegisterModules()
         .enable(SerializationFeature.INDENT_OUTPUT)
-        .setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        .setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
 
     private ResourceBenchmarkResultWriter() {
     }

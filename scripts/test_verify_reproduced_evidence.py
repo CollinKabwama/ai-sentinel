@@ -31,6 +31,15 @@ vre = _load_module()
 
 
 class VerifyReproducedEvidenceTests(unittest.TestCase):
+    def test_only_packaging_marker_can_change(self) -> None:
+        data = b'{"softwareVersion":"0.6.0","other":"0.6.0"}'
+        self.assertEqual(vre.reference_bytes("kit-evaluation-result.json", data, "0.6.0", "0.5.0"),
+                         b'{"softwareVersion":"0.5.0","other":"0.6.0"}')
+        self.assertEqual(vre.reference_bytes("evaluation.json", data, "0.6.0", "0.5.0"), data)
+        for wrong in (data + data, b'{"softwareVersion":"0.6.0-SNAPSHOT"}'):
+            with self.assertRaises(ValueError):
+                vre.reference_bytes("kit-evaluation-result.json", wrong, "0.6.0", "0.5.0")
+
     def test_rejects_path_traversal_corpus_path(self) -> None:
         with self.assertRaises(ValueError):
             vre.resolve_under(ROOT, "../secrets", "corpusPath")

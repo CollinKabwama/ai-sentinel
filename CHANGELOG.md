@@ -8,6 +8,38 @@ for the published library line.
 
 ## [Unreleased]
 
+### Platform
+
+- Upgraded the Spring integration from Spring Boot 3.2.5 to **4.2.1** (Spring Framework 7.1.1, Spring Security 7.2.1) while retaining Java 21.
+- Upgraded the ASP.NET Core reference client from .NET 8 to **.NET 10** (`net10.0`, SDK pin `10.0.405`).
+- Documented the Spring Boot 3 → Boot 4 migration boundary. Published **0.5.0** remains the Boot 3 line. This release does not add a second starter.
+
+### Compatibility
+
+- Retargeted japicmp from published 0.4.0 to published **0.5.0**.
+- Preserved the public `RemoteEvaluationClient` Jackson 2 `ObjectMapper` constructor for 0.5.0 binary compatibility.
+- Restored remote JSON leniency on the Boot 4 Jackson 3 mapper only for the four evaluation wire DTOs (unknown properties and omitted primitive booleans). Host application payloads keep Boot 4 defaults.
+- Public core and starter APIs compared PATCH-compatible with published 0.5.0. Scoring, features, learning, thresholds, MONITOR and ENFORCE semantics were not changed.
+
+### Reliability and maintenance
+
+- Redis/Testcontainers suites fail CI when Docker is required and tests skip or execute zero cases.
+- Redis caller-timeout coverage asserts the caller returns without waiting for blocked I/O. Underlying Lettuce cancellation remains unimplemented, matching the existing contract.
+- Restored `SentinelMetrics` bean return type and Boot 4 Micrometer auto-configuration ordering.
+- Kit and Level-1 references retain 0.5.0 bytes. Current reports use the Maven build version; verification checks that field separately before comparing frozen digests. Historical 0.3.0 detection and performance evidence trees are unchanged.
+- Generated Spring Boot configuration metadata for `ai.sentinel.*` so Boot 4 consumers receive property documentation from the starter JAR.
+
+### Build and CI
+
+- Modernised GitHub Actions checkout/setup/upload majors and added a Java/.NET live interoperability job that fails on skipped live tests.
+- Testcontainers 2 artifact names, Boot 4 `starter-webmvc` / `starter-jackson`, and JaCoCo 0.8.16.
+
+### Documentation
+
+- Updated installation, contributor, security, testing, migration and .NET guidance for the 0.6.0 candidate.
+- Clarified that `endpointEntropy` / `endpointConcentration` use a cumulative hashed endpoint histogram, not a recency window.
+- Recorded the agreed engineering/research roadmap and v0.6.0 preparation plan. This changelog does not announce a published 0.6.0 release.
+
 ## [0.5.0] — 2026-10-18
 
 Engineering capability packaging of the Evaluation Kit, evidence/reproduction

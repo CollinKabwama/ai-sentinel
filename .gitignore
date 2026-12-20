@@ -6,6 +6,9 @@ docs/*
 !docs/migration.md
 !docs/testing.md
 !docs/README.md
+!docs/ROADMAP.md
+!docs/releases/
+!docs/releases/**
 !docs/contracts/
 !docs/contracts/**
 !docs/evaluation/

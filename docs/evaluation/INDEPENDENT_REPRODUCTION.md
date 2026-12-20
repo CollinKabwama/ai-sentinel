@@ -18,6 +18,12 @@ configuration and matched the declared digests and run identities.
 
 `Level-1 repository reproduction ≠ external production validation`
 
+### Packaging versus historical identity
+
+The checked-in v1 package and Kit replay manifests preserve their 0.5.0 origin, as do the Northgate inputs. New reports identify the executing Maven package. For the canonical reproduction manifest, verification requires exactly one current packaging marker in each Kit JSON and report HTML and compares their bytes with just that marker mapped back to 0.5.0 in memory. The result lists actual, not normalized, file hashes and sizes. All other artifact bytes must match directly. Use the matching checkout to verify a run. Copied or custom manifests retain their explicit version and exact digests.
+
+The 0.3.0 scorer, policy and reference configuration identify frozen replay settings, not the executing software or a new performance baseline. Detection delay measures observations in a segment, not request-processing latency.
+
 ## What this is not
 
 - external / third-party dataset validation
@@ -127,7 +133,7 @@ Open `<output>/index.html` for human navigation. Machine success is
 | Input content identity | `eventsSha256` / `annotationsSha256` | Canonical corpus bytes |
 | Result family | `resultId` | Input-bound family id |
 | Concrete run | `evaluationRunId` | Configured evaluation identity |
-| Packaging software | `softwareVersion` | e.g. `0.5.0` |
+| Packaging software | `softwareVersion` | Current packaging identity, e.g. `0.6.0-SNAPSHOT` on this checkout. Historical 0.3.0 reference configuration is recorded separately. |
 | Reference configuration | `aiSentinelVersion` / `scorerVersion` / `policyVersion` | Historical reference package (`0.3.0`) |
 | Artifact bytes | per-file `sha256` + `sizeBytes` | Exact evidence file identity |
 

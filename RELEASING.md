@@ -2,6 +2,8 @@
 
 This project publishes to the **Sonatype Central Portal** (not legacy OSSRH) using the `release` Maven profile and `org.sonatype.central:central-publishing-maven-plugin`.
 
+**Preparing v0.6.0:** follow the [release work plan](docs/releases/0.6.0/PLAN.md) and [acceptance gates](docs/releases/0.6.0/READINESS.md) before using the publication steps below. Those gates supplement this runbook; they do not authorize publication. This checkout packages **0.6.0-SNAPSHOT**. Official publication, tagging and Maven Central upload remain pending maintainer approval. The japicmp baseline is published **0.5.0**.
+
 **Published artifacts**
 
 | Artifact | Published? |
@@ -116,7 +118,7 @@ mvn -Papi-compatibility -pl ai-sentinel-core,ai-sentinel-spring-boot-starter -am
 Fix any test or build failures before continuing. Run `mvn clean verify` **twice**. Characterization
 and architecture gates are included in that command — see [`docs/testing.md`](docs/testing.md).
 The `api-compatibility` profile compares published library modules against
-`aisentinel.api.compatibility.oldVersion` (currently **0.4.0** for the **0.5.0** packaging line) via japicmp.
+`aisentinel.api.compatibility.oldVersion` (currently **0.5.0** for the **0.6.0** candidate) via japicmp. Confirm the old archives are published Maven Central 0.5.0 jars.
 After a later release is published, retarget that property to the newly published version when appropriate.
 
 Confirm MONITOR-first guidance is still accurate in [`docs/deployment.md`](docs/deployment.md) and
@@ -125,19 +127,21 @@ about to cut. Do not publish release notes that claim production-ready ENFORCE f
 
 ### 2. Set a non-SNAPSHOT version
 
-Central **release** publishing rejects `-SNAPSHOT` versions. Update the parent and every module parent reference to the release version (for example bump `0.3.0` → `0.4.0`):
+Central **release** publishing rejects `-SNAPSHOT` versions. Update the parent and every module parent reference to the release version (for this candidate: `0.6.0-SNAPSHOT` → `0.6.0`):
 
 ```bash
 # Example with the versions plugin (adjust newVersion as needed):
-# mvn versions:set -DnewVersion=0.5.0 -DgenerateBackupPoms=false
+# mvn versions:set -DnewVersion=0.6.0 -DgenerateBackupPoms=false -DupdateBuildOutputTimestampPolicy=never
 # Or edit the <version> in the parent pom.xml and each module's parent reference.
 ```
 
-Confirm no `SNAPSHOT` remains:
+Check that only six version elements changed. The timestamp policy prevents the plugin from substituting wall-clock time. Confirm no `SNAPSHOT` remains:
 
 ```bash
 grep -R "SNAPSHOT" --include='pom.xml' .
 ```
+
+Re-run clean verification, strict API comparison, Kit corpus verification and Level-1 reproduction **after** the version transition. Check that the packaged kit-software.properties reports the final version. Do not regenerate historical manifests or digests. For an unsigned local packaging check only, run `mvn -Prelease -Dgpg.skip=true -DskipTests -pl ai-sentinel-core,ai-sentinel-spring-boot-starter -am package`. Never use that skip flag for publication. Reconcile the candidate documentation and public coordinates with actual publication status.
 
 ### 3. Deploy library modules only
 
@@ -174,15 +178,15 @@ Artifacts usually appear on Maven Central within minutes; search indexing can ta
 ### 5. Tag and push
 
 ```bash
-git tag -a v0.5.0 -m "Release 0.5.0"
-git push origin v0.5.0
+git tag -a v0.6.0 -m "Release 0.6.0"
+git push origin v0.6.0
 ```
 
-Commit the version bump on `main` if it is not already committed. Use the same version string you publish. The current packaging line is **0.5.0**; previous published Central line is **0.4.0** (tag `v0.4.0`).
+Commit the version bump on `main` if it is not already committed. Use the same version string you publish. Published Central line remains **0.5.0** until 0.6.0 is approved and published; previous published Central line is **0.4.0** (tag `v0.4.0`).
 
 ### 6. Bump to the next development version (optional)
 
-After the tag, set versions to the next development line (for example `0.5.1-SNAPSHOT` if you enable SNAPSHOT publishing, or simply `0.5.1`) so day-to-day work does not reuse a published release version.
+After the tag, set versions to the next development line (for example `0.6.1-SNAPSHOT` if you enable SNAPSHOT publishing, or simply `0.6.1`) so day-to-day work does not reuse a published release version.
 
 ---
 
