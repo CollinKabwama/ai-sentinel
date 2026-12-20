@@ -9,9 +9,9 @@ Property defaults (verified): `ai.sentinel.enabled=true`, `ai.sentinel.mode=MONI
 
 Bounded MONITOR-mode pilot evidence collection (local file sink; not a deployment): [`evaluation/MONITOR_MODE_PILOT.md`](evaluation/MONITOR_MODE_PILOT.md).
 
-The current packaging line is **0.5.0**. Previous published Central line: **0.4.0** ([Maven Central](https://central.sonatype.com/artifact/dev.aisentinel/ai-sentinel-spring-boot-starter/0.4.0), tag [`v0.4.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.4.0)).
+Published Maven Central line: **0.5.0**. This checkout is the unpublished **0.6.0-SNAPSHOT** candidate on Spring Boot 4.2.x. Previous published lines remain documented in [`migration.md`](migration.md).
 
-Full property tables: [`configuration.md`](configuration.md). Upgrade from **0.4.0** to **0.5.0**: [`migration.md`](migration.md). Validation gates: [`testing.md`](testing.md).
+Full property tables: [`configuration.md`](configuration.md). Upgrade from **0.5.0** to **0.6.0**: [`migration.md`](migration.md). Validation gates: [`testing.md`](testing.md). The demo application currently defaults to `ENFORCE` for demonstration; library and operator guidance remain MONITOR-first.
 Architecture (security model vs Java core vs current adapter) and observability: [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
 
 ---
@@ -20,7 +20,7 @@ Architecture (security model vs Java core vs current adapter) and observability:
 
 ### OFF
 
-When `ai.sentinel.enabled=false` **or** `ai.sentinel.mode=OFF`, `SentinelFilter` returns immediately to the servlet chain.
+When `ai.sentinel.enabled=false`, starter auto-configuration does not register the Sentinel pipeline or filter. When the filter is present and `ai.sentinel.mode=OFF`, `SentinelFilter` returns immediately to the servlet chain.
 
 | Behavior | Result |
 |----------|--------|

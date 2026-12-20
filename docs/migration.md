@@ -1,8 +1,70 @@
-# Migrating to AI-Sentinel 0.5.0
+# Migrating to AI-Sentinel 0.6.0
 
-This guide covers upgrading from the published **0.4.0** line to **0.5.0**. Notes for **0.3.0 → 0.4.0**, **0.2.0 / unreleased 0.2.1 → 0.3.0**, and **0.1.0 → 0.2.0** remain below.
+This guide covers upgrading from the published **0.5.0** line to **0.6.0**. Notes for **0.4.0 → 0.5.0**, **0.3.0 → 0.4.0**, **0.2.0 / unreleased 0.2.1 → 0.3.0**, and **0.1.0 → 0.2.0** remain below.
 
-**0.5.0** is the current packaging line for the Evaluation Kit, evidence/reproduction tooling, MONITOR pilot-readiness workflow, and post-`0.4.0` reliability/security hardening ([CHANGELOG](../CHANGELOG.md)). Previous published Central line: **0.4.0** ([tag `v0.4.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.4.0), [Maven Central](https://central.sonatype.com/artifact/dev.aisentinel/ai-sentinel-spring-boot-starter/0.4.0)).
+**0.6.0-SNAPSHOT** is the unpublished candidate on this checkout. Published Maven Central line: **0.5.0** ([tag `v0.5.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.5.0), [Maven Central](https://central.sonatype.com/artifact/dev.aisentinel/ai-sentinel-spring-boot-starter/0.5.0)).
+
+**Recommended first deployment mode remains `MONITOR`.** Do not enable `ENFORCE` based on synthetic suites alone — see [`deployment.md`](deployment.md).
+
+`SYNTHETIC EVALUATION != PRODUCTION EFFICACY` · `PILOT TOOLING != PILOT EVIDENCE` · `SHADOW RESULT != PRODUCTION DECISION` · `PROMOTED != PRODUCTION DEPLOYED`
+
+For the full user-facing change list, see the root [`CHANGELOG.md`](../CHANGELOG.md). Evaluator entry: [`RUNNING_EVALUATIONS.md`](evaluation/RUNNING_EVALUATIONS.md).
+
+---
+
+## 0.5.0 → 0.6.0
+
+### Who must change
+
+| Consumer | Required action |
+|----------|-----------------|
+| Spring Boot 3 / published **0.5.0** starter users | Stay on **0.5.0** until you can adopt Spring Boot 4.2.x. The 0.6.0 starter is not a drop-in for Boot 3. |
+| Spring Boot 4.2.x applications | Use the 0.6.0 candidate starter (source build until publication) and Java 21. |
+| Framework-independent `ai-sentinel-core` users | Java 21 remains the minimum. Public core scoring/policy APIs compared binary/source compatible with published 0.5.0. |
+| .NET reference client users | Build/test with .NET 10. The remote JSON contract is unchanged. |
+| Evaluation Kit / Level-1 users | Current checkout packaging identity is `0.6.0-SNAPSHOT`. Historical 0.3.0 reference configuration and detection baseline bytes are unchanged. |
+
+### Platform floor
+
+- Java **21** retained.
+- Spring Boot **4.2.x**, Spring Framework **7.x**, Spring Security **7.x** (as managed by Boot 4.2.1 on this candidate).
+- Jackson 3 is the Spring Boot 4 MVC JSON stack. The public `RemoteEvaluationClient` still accepts a Jackson 2 `ObjectMapper` for 0.5.0 binary compatibility. The starter keeps Jackson 2 on the classpath because Boot 4 no longer auto-configures a Jackson 2 mapper. Remaining Jackson 2 usage is for that public client API, Redis/Kafka JSON payloads, trainer parsers, and unpublished benchmark report writers.
+- .NET **10** LTS.
+
+Spring Boot 3 compatibility is a documented migration boundary. This release does not ship a second Boot 3 starter.
+
+### JSON and remote contract
+
+The starter restores Boot 3 / Jackson 2 wire leniency only for evaluation DTOs on the Boot 4 Jackson 3 mapper: unknown properties and omitted primitive booleans remain accepted, matching 0.5.0 remote fixtures such as `allow-minimal` and additive unknown fields. Remote `contractVersion`, scores, actions and explanation fields are unchanged.
+
+### Source and binary compatibility
+
+japicmp against published **0.5.0** reported PATCH-level results for `ai-sentinel-core` and `ai-sentinel-spring-boot-starter`. Additive starter methods register an `ObjectMapper` and a Jackson 3 `JsonMapperBuilderCustomizer`. Auto-configuration ordering follows Boot 4 Micrometer / Data Redis package names.
+
+`HttpStatus.PAYLOAD_TOO_LARGE` is not part of the published library contract; the remote controller now uses `CONTENT_TOO_LARGE` (HTTP 413).
+
+### Configuration
+
+No intentional `ai.sentinel.*` default, threshold, learning-policy, feature-schema version, MONITOR or ENFORCE semantic changes.
+
+### Rollback
+
+To roll back a 0.6.0 candidate deployment, restore the application to Spring Boot 3.2.x and published starter **0.5.0**. Do not leave a Boot 4 application on the 0.5.0 starter, or a Boot 3 application on the 0.6.0 starter. Historical evaluation evidence remains the 0.5.0/0.3.0 artifacts; do not rewrite frozen reference trees.
+
+### Known limitations
+
+- 0.6.0 is not published. Maven Central consumers still install 0.5.0.
+- Redis Cluster, HA and rolling upgrades are not claimed.
+- A Redis caller timeout still returns without cancelling in-flight Lettuce I/O, matching the documented 0.5.0 contract.
+- Intermediate Spring Boot 3.5 / 4.0 checkpoints were used only as internal investigation targets; the candidate ships 4.2.1.
+
+---
+
+## Migrating to AI-Sentinel 0.5.0
+
+This section covers upgrading from the published **0.4.0** line to **0.5.0**.
+
+**0.5.0** is the published Evaluation Kit, evidence/reproduction tooling, MONITOR pilot-readiness workflow, and post-`0.4.0` reliability/security hardening line ([CHANGELOG](../CHANGELOG.md)). Previous published Central line: **0.4.0** ([tag `v0.4.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.4.0), [Maven Central](https://central.sonatype.com/artifact/dev.aisentinel/ai-sentinel-spring-boot-starter/0.4.0)).
 
 **Recommended first deployment mode remains `MONITOR`.** Do not enable `ENFORCE` based on synthetic suites alone — see [`deployment.md`](deployment.md).
 

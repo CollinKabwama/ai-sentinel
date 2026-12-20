@@ -32,6 +32,8 @@ Static rules and coarse rate limits miss gradual or identity-specific abuse by a
 
 Limitations and failure behavior: [`SECURITY.md`](SECURITY.md) and [`docs/deployment.md`](docs/deployment.md).
 
+Published Maven Central line: **0.5.0** (Spring Boot 3.2.x, .NET 8). This checkout is the **0.6.0-SNAPSHOT** release candidate for **Platform Upgrades and Maintenance**. It is not published. Candidate support: Java 21, Spring Boot 4.2.x / Spring Framework 7.x, .NET 10 LTS. See the [agreed roadmap](docs/ROADMAP.md), [migration guide](docs/migration.md) and [release plan](docs/releases/0.6.0/PLAN.md). Spring Boot 3 consumers remain on published **0.5.0**.
+
 ---
 
 ## Modules
@@ -51,17 +53,19 @@ Component boundaries and data flow: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## Quick start
 
-**Prerequisites:** Java 21 (the supported and CI-tested JDK) and Maven 3.8+. Optional: Docker for Redis-backed tests; .NET 8 SDK for `dotnet/`.
+**Prerequisites:** Java 21 (the supported and CI-tested JDK), Maven 3.8+, and Spring Boot **4.2.x** for the starter. Optional: Docker for Redis-backed tests; .NET 10 SDK for `dotnet/`.
 
-Add the starter (current release **0.5.0**, [Maven Central](https://central.sonatype.com/artifact/dev.aisentinel/ai-sentinel-spring-boot-starter/0.5.0)):
+This 0.6.0 candidate is consumed from a local source build (`mvn clean install`) on Spring Boot 4.2.x:
 
 ```xml
 <dependency>
     <groupId>dev.aisentinel</groupId>
     <artifactId>ai-sentinel-spring-boot-starter</artifactId>
-    <version>0.5.0</version>
+    <version>0.6.0-SNAPSHOT</version>
 </dependency>
 ```
+
+The Java core remains independently usable as `dev.aisentinel:ai-sentinel-core:0.6.0-SNAPSHOT`. Spring Boot 3 is not a supported integration target for v0.6.0. Published **0.5.0** remains the historical Maven Central line for existing Boot 3 consumers; see [`docs/migration.md`](docs/migration.md).
 
 Minimal configuration:
 
@@ -72,7 +76,7 @@ ai:
     mode: MONITOR   # default; enable ENFORCE only after MONITOR validation
 ```
 
-Build and run the demo from source:
+Build and run the demo from source (**ENFORCE**, unlike the library default):
 
 ```bash
 mvn clean install
@@ -80,7 +84,7 @@ mvn -pl ai-sentinel-demo spring-boot:run
 # http://localhost:8080/api/hello  and  http://localhost:8080/actuator/sentinel
 ```
 
-Start in `MONITOR`. Enabling `ENFORCE` is an explicit operator decision after application-specific validation — see [`docs/deployment.md`](docs/deployment.md).
+The library default is `MONITOR`. The demo `application.yaml` currently sets `ai.sentinel.mode=ENFORCE` so the reference app can show enforcement responses; that demo setting is not the recommended first deployment mode. Enabling `ENFORCE` in your application is an explicit operator decision after application-specific validation — see [`docs/deployment.md`](docs/deployment.md).
 
 ---
 
