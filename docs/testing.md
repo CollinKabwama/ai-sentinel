@@ -22,10 +22,11 @@ validation.
 `mvn test` alone is useful for fast local iteration, but it is **not** a substitute for the release
 gate: packaging and some module checks only run under `verify`.
 
-When Docker is unavailable, Docker-backed distributed checks are **skipped** (Testcontainers
-quarantine suite, and multi-client Redis consistency suite that starts ephemeral
-`redis:7-alpine` via the Docker CLI). Skips are expected in that environment; failures and
-errors are not.
+When Docker is unavailable locally, Docker-backed distributed checks are **skipped** (Testcontainers
+quarantine suite, stored-state compatibility suite, Redis 8 probe, and multi-client Redis consistency suite that starts ephemeral
+`redis:7.4.11-alpine` via the Docker CLI). The live publisher test uses `apache/kafka:4.1.1` and exercises broker pause and recovery. The Redis 8 compatibility probe uses `redis:8.4.10-alpine`. Local skips are not a Redis verification result.
+CI sets `AISENTINEL_REQUIRE_DOCKER_TESTS=true` and fails if those suites execute zero tests
+or skip. Failures and errors are never acceptable.
 
 ### Public API compatibility
 
@@ -37,7 +38,7 @@ mvn -Papi-compatibility -pl ai-sentinel-core,ai-sentinel-spring-boot-starter -am
 ```
 
 CI runs this after the reactor verify. The baseline version is
-`aisentinel.api.compatibility.oldVersion` (currently **0.4.0** for the **0.5.0** release line).
+`aisentinel.api.compatibility.oldVersion` (currently **0.5.0** for the **0.6.0** candidate). The old artifacts must be the published Maven Central 0.5.0 libraries, not reactor-built copies of the current version.
 Prior 0.2.0-era japicmp excludes were removed when the baseline was retargeted.
 
 Expected shape (approximate; confirm with the current reactor output of `mvn clean verify`):
@@ -45,7 +46,7 @@ Expected shape (approximate; confirm with the current reactor output of `mvn cle
 | Module | Notes |
 |--------|--------|
 | `ai-sentinel-core` | Characterization, architecture, and offline evaluation |
-| `ai-sentinel-spring-boot-starter` | Includes Docker-backed distributed suites (Testcontainers quarantine and/or Docker CLI multi-client Redis consistency); skipped when Docker cannot start Redis |
+| `ai-sentinel-spring-boot-starter` | Includes Docker-backed distributed suites (Testcontainers quarantine and/or Docker CLI multi-client Redis consistency). Local runs skip when Docker cannot start Redis; CI requires nonzero execution |
 | `ai-sentinel-trainer` | Trainer unit/integration |
 | `ai-sentinel-demo` | Demo smoke |
 | Full reactor | Primary release gate |

@@ -97,9 +97,10 @@ Maintainers merge `dev` → `main` and tag releases (for example [`v0.5.0`](http
 ## Prerequisites
 
 - **Java 21** — required by the root `pom.xml` (`<java.version>21</java.version>`) and CI (Temurin 21). This is the **supported/tested** baseline. Newer JDKs (for example JDK 25) are not part of the CI matrix; local Mockito/JaCoCo failures outside JDK 21 are environment issues, not a claim that the production engine requires those JDKs.
+- **Spring Boot 4.2.x** — the 0.6.0 starter is Boot 4 native. Spring Boot 3 is not a supported integration target for this checkout.
 - **Maven 3.8+**
-- **.NET 8 SDK** — optional; required only to build/test [`dotnet/`](dotnet/).
-- **Docker** — optional; needed for Testcontainers-based tests in `ai-sentinel-spring-boot-starter` (those tests are skipped when Docker is unavailable).
+- **.NET 10 SDK** — optional; required only to build/test [`dotnet/`](dotnet/). The repository pins SDK `10.0.405` in `dotnet/global.json`.
+- **Docker** — required for Redis/Testcontainers suites in CI. Locally, those tests skip when Docker is unavailable. A skipped or zero-test Redis suite is not a successful infrastructure run. CI sets `AISENTINEL_REQUIRE_DOCKER_TESTS=true` so missing Docker fails the gate.
 
 ---
 
@@ -129,15 +130,15 @@ mvn test
 mvn clean verify
 ```
 
-`mvn clean verify` is the same primary gate used for release validation ([`docs/testing.md`](docs/testing.md)). Without Docker, a small number of Testcontainers tests are skipped rather than failed.
+`mvn clean verify` is the same primary gate used for release validation ([`docs/testing.md`](docs/testing.md)). Without Docker, Redis/Testcontainers tests skip locally; CI requires those suites to execute.
 
-Optional **public API compatibility** check against the japicmp baseline (`0.3.0` by default; property `aisentinel.api.compatibility.oldVersion`):
+Optional **public API compatibility** check against the japicmp baseline (property `aisentinel.api.compatibility.oldVersion`):
 
 ```bash
 mvn -Papi-compatibility -pl ai-sentinel-core,ai-sentinel-spring-boot-starter -am verify -DskipTests
 ```
 
-CI runs this profile after the main reactor verify. For the **0.5.0** line, japicmp compares published modules against **0.4.0** (`aisentinel.api.compatibility.oldVersion`). Prior intentional 0.2.0-era excludes were removed when that baseline was retargeted.
+CI runs this profile after the main reactor verify. For the **0.6.0** candidate, japicmp compares published modules against published **0.5.0**. The comparison uses Maven Central artifacts, not same-version reactor jars.
 
 Running a single module in isolation only works when its dependencies are already installed with matching sources:
 

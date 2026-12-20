@@ -4,7 +4,8 @@
 
 | Line | Status |
 |------|--------|
-| **0.5.0** (packaging line) | Current packaging / upcoming Maven Central release |
+| **0.6.0-SNAPSHOT** (this checkout) | Unpublished release candidate: Java 21, Spring Boot 4.2.x, .NET 10. Not a production pin until publication. |
+| **0.5.0** (tag `v0.5.0`) | Current published Maven Central release (Spring Boot 3.2.x, .NET 8) |
 | **0.4.0** (tag `v0.4.0`) | Previous published Maven Central release |
 | **0.3.0** (tag `v0.3.0`) | Previous published release |
 | **0.2.0** and earlier | Not maintained; upgrade via [`docs/migration.md`](docs/migration.md) |

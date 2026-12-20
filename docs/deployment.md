@@ -9,9 +9,9 @@ Property defaults (verified): `ai.sentinel.enabled=true`, `ai.sentinel.mode=MONI
 
 Bounded MONITOR-mode pilot evidence collection (local file sink; not a deployment): [`evaluation/MONITOR_MODE_PILOT.md`](evaluation/MONITOR_MODE_PILOT.md).
 
-The current packaging line is **0.5.0**. Previous published Central line: **0.4.0** ([Maven Central](https://central.sonatype.com/artifact/dev.aisentinel/ai-sentinel-spring-boot-starter/0.4.0), tag [`v0.4.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.4.0)).
+Published Maven Central line: **0.5.0**. This checkout is the unpublished **0.6.0-SNAPSHOT** candidate on Spring Boot 4.2.x. Previous published lines remain documented in [`migration.md`](migration.md).
 
-Full property tables: [`configuration.md`](configuration.md). Upgrade from **0.4.0** to **0.5.0**: [`migration.md`](migration.md). Validation gates: [`testing.md`](testing.md).
+Full property tables: [`configuration.md`](configuration.md). Upgrade from **0.5.0** to **0.6.0**: [`migration.md`](migration.md). Validation gates: [`testing.md`](testing.md). The demo application currently defaults to `ENFORCE` for demonstration; library and operator guidance remain MONITOR-first.
 Architecture (security model vs Java core vs current adapter) and observability: [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
 
 ---
@@ -20,7 +20,7 @@ Architecture (security model vs Java core vs current adapter) and observability:
 
 ### OFF
 
-When `ai.sentinel.enabled=false` **or** `ai.sentinel.mode=OFF`, `SentinelFilter` returns immediately to the servlet chain.
+When `ai.sentinel.enabled=false`, starter auto-configuration does not register the Sentinel pipeline or filter. When the filter is present and `ai.sentinel.mode=OFF`, `SentinelFilter` returns immediately to the servlet chain.
 
 | Behavior | Result |
 |----------|--------|
@@ -335,7 +335,7 @@ Related property detail: [`configuration.md`](configuration.md) (fail-open repor
 ## Distributed deployment notes
 
 * Local single-instance behavior is the default and fully exercised in unit/integration tests.
-* Redis quarantine/throttle/trust and Kafka training publish are **optional**, fail-open, and validated with Testcontainers / local Docker Redis (`redis:7-alpine`) where Docker is available.
+* Redis quarantine/throttle/trust and Kafka training publish are **optional**, fail-open, and validated with Testcontainers / local Docker Redis (`redis:7.4.11-alpine`) where Docker is available. Redis 8.4 is compatibility-tested; the supported documented baseline remains Redis 7.x.
 * Testcontainers / single-JVM suites are **not** a substitute for production multi-process proof.
 
 ### Distributed test coverage (what is / is not proven)
@@ -343,7 +343,9 @@ Related property detail: [`configuration.md`](configuration.md) (fail-open repor
 | Area | Automated coverage today | Still untested here |
 |------|--------------------------|---------------------|
 | Cluster quarantine write → Redis → read (A→B) | Testcontainers single-JVM; second Lettuce client stands in for a peer | Separate OS processes / hosts; rolling restart races across nodes |
-| Multi-client Redis state consistency / divergence (same-version) | Dual independent Lettuce clients + ephemeral `redis:7-alpine`: quarantine A↔B + clear + fresh client; identity trust baseline A↔B + raw JSON converge + Lua concurrent updates; cluster throttle shared counter; key-prefix isolation; peer reconnect re-read | Mixed client versions; rolling deploy; multi-process / multi-host; Redis Cluster / HA / partitions |
+| Multi-client Redis state consistency / divergence (same-version) | Dual independent Lettuce clients + ephemeral `redis:7.4.11-alpine`: quarantine A↔B + clear + fresh client; identity trust baseline A↔B + raw JSON converge + Lua concurrent updates; cluster throttle shared counter; key-prefix isolation; peer reconnect re-read | Mixed client versions; rolling deploy; multi-process / multi-host; Redis Cluster / HA / partitions |
+| Stored-state compatibility (0.5.0 JSON → 0.6.0 reader) | Synthetic trust JSON, quarantine decimal strings, missing optional fields, TTL refresh against disposable Redis | Production data; mixed-version writers; Redis Cluster |
+| Redis 8.x compatibility probe | Trust / quarantine / throttle round-trip against `redis:8.4.10-alpine` | Raising the minimum Redis server requirement |
 | Cluster throttle | Unit tests with mocked Redis; fail-open paths; live dual-client shared counter (above) | Concurrent JVMs / multi-host throttle fairness |
 | Distributed trust baselines | Unit tests with mocked Redis + fail-open fallback; live dual-client continuity (above) | Multi-JVM trust under network partition |
 | Training publish / Kafka | Publisher unit / bounded fail-open tests | Broker E2E across publishers and trainer instances |
