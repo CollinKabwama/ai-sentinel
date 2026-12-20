@@ -1,6 +1,6 @@
 package dev.aisentinel.trainer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
@@ -12,7 +12,7 @@ class TrainerConfigTest {
         .withUserConfiguration(TrainerConfig.class);
 
     @Test
-    void exposesObjectMapperBean() {
-        runner.run(ctx -> assertThat(ctx.getBean(ObjectMapper.class)).isNotNull());
+    void exposesJsonMapperBean() {
+        runner.run(ctx -> assertThat(ctx.getBean(JsonMapper.class)).isNotNull());
     }
 }

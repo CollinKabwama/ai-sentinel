@@ -1,7 +1,8 @@
 package dev.aisentinel.autoconfigure.evaluation;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.aisentinel.autoconfigure.json.SentinelJsonMappers;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 import com.sun.net.httpserver.HttpServer;
 import dev.aisentinel.autoconfigure.web.RemoteEvaluationController;
 import dev.aisentinel.core.contract.EvaluationRequest;
@@ -35,9 +36,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class CrossLanguageReliabilityEvidenceTest {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper()
-        .findAndRegisterModules()
-        .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final JsonMapper MAPPER = SentinelJsonMappers.evaluationContractMapper();
     private static final String API_KEY = "reliability-evidence-key";
 
     @ParameterizedTest
@@ -59,8 +58,9 @@ class CrossLanguageReliabilityEvidenceTest {
     @Test
     void additiveUnknownFieldsAreIgnoredEvenWithStrictCallerMapper() throws Exception {
         Path fixture = repoRoot().resolve("dotnet/fixtures/responses/allow-additive-unknown.json");
-        ObjectMapper strict = new ObjectMapper().findAndRegisterModules();
-        strict.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true);
+        JsonMapper strict = JsonMapper.builder()
+            .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
 
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         byte[] body = Files.readAllBytes(fixture);
@@ -77,7 +77,7 @@ class CrossLanguageReliabilityEvidenceTest {
         server.start();
         try {
             List<String> outcomes = Collections.synchronizedList(new ArrayList<>());
-            RemoteEvaluationClient client = new RemoteEvaluationClient(
+            RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
                 "http://127.0.0.1:" + server.getAddress().getPort(),
                 RemoteEvaluationController.PATH,
                 API_KEY,
@@ -118,7 +118,7 @@ class CrossLanguageReliabilityEvidenceTest {
         server.start();
         try {
             List<String> outcomes = Collections.synchronizedList(new ArrayList<>());
-            RemoteEvaluationClient client = new RemoteEvaluationClient(
+            RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
                 "http://127.0.0.1:" + server.getAddress().getPort(),
                 RemoteEvaluationController.PATH,
                 "any-key",
@@ -160,7 +160,7 @@ class CrossLanguageReliabilityEvidenceTest {
         server.start();
         try {
             List<String> outcomes = Collections.synchronizedList(new ArrayList<>());
-            RemoteEvaluationClient client = new RemoteEvaluationClient(
+            RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
                 "http://127.0.0.1:" + server.getAddress().getPort(),
                 RemoteEvaluationController.PATH,
                 API_KEY,
@@ -199,7 +199,7 @@ class CrossLanguageReliabilityEvidenceTest {
         server.start();
         try {
             List<String> outcomes = Collections.synchronizedList(new ArrayList<>());
-            RemoteEvaluationClient client = new RemoteEvaluationClient(
+            RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
                 "http://127.0.0.1:" + server.getAddress().getPort(),
                 RemoteEvaluationController.PATH,
                 API_KEY,
@@ -243,7 +243,7 @@ class CrossLanguageReliabilityEvidenceTest {
         server.start();
         try {
             List<String> outcomes = Collections.synchronizedList(new ArrayList<>());
-            RemoteEvaluationClient client = new RemoteEvaluationClient(
+            RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
                 "http://127.0.0.1:" + server.getAddress().getPort(),
                 RemoteEvaluationController.PATH,
                 API_KEY,

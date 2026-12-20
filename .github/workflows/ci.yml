@@ -1,5 +1,5 @@
 # PR validation for main and dev: full reactor build + tests.
-# Testcontainers-backed tests run when Docker is available (GitHub-hosted ubuntu runners).
+# Docker Redis and Kafka suites must execute; a skipped or zero-test infrastructure suite fails CI.
 
 name: CI
 
@@ -22,13 +22,15 @@ jobs:
     name: Build & test (JDK 21)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      AISENTINEL_REQUIRE_DOCKER_TESTS: "true"
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -37,12 +39,23 @@ jobs:
       - name: Build and test (reactor)
         run: mvn -B -ntp verify
 
-      - name: Public API compatibility (vs published baseline)
+      - name: Require Redis and Kafka Docker suites to execute
+        run: python3 scripts/assert-docker-tests-executed.py
+
+      - name: Public API compatibility (vs published 0.5.0)
         run: mvn -B -ntp -Papi-compatibility -pl ai-sentinel-core,ai-sentinel-spring-boot-starter -am verify -DskipTests
+
+      - name: Verify evaluation contracts and historical evidence
+        run: |
+          ./scripts/validate-evaluation-kit-contracts.sh
+          ./scripts/verify-kit-reference-corpus.sh
+          ./scripts/verify-detection-reference-baseline.sh
+          python3 scripts/test_verify_reproduced_evidence.py
+          ./scripts/reproduce-evaluation-evidence.sh --output "$RUNNER_TEMP/level1"
 
       - name: Upload test reports (on failure)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: test-reports
           path: |
@@ -51,7 +64,7 @@ jobs:
           if-no-files-found: ignore
 
   dotnet:
-    name: Build & test (.NET 8)
+    name: Build & test (.NET 10)
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -61,10 +74,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           global-json-file: dotnet/global.json
 
@@ -76,3 +89,57 @@ jobs:
 
       - name: Test
         run: dotnet test AI.Sentinel.sln --no-restore --no-build
+
+  live-interop:
+    name: Java/.NET live interoperability
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: dotnet/global.json
+
+      - name: Build demo and starter
+        run: mvn -B -ntp -pl ai-sentinel-demo -am package -DskipTests
+
+      - name: Run live .NET interoperability tests
+        env:
+          AI_SENTINEL_E2E_SERVICE_URL: http://127.0.0.1:18080
+          AI_SENTINEL_E2E_API_KEY: ci-e2e-key
+        run: |
+          set -euo pipefail
+          java -jar ai-sentinel-demo/target/ai-sentinel-demo-*.jar \
+            --server.address=127.0.0.1 --server.port=18080 \
+            --ai.sentinel.evaluation.server.enabled=true \
+            --ai.sentinel.evaluation.server.api-key="$AI_SENTINEL_E2E_API_KEY" \
+            > "$RUNNER_TEMP/demo.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" || true' EXIT
+          for attempt in {1..60}; do
+            kill -0 "$server" || { cat "$RUNNER_TEMP/demo.log"; exit 1; }
+            if curl -fsS "$AI_SENTINEL_E2E_SERVICE_URL/actuator/health" >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS "$AI_SENTINEL_E2E_SERVICE_URL/actuator/health" >/dev/null
+          cd dotnet
+          dotnet test AI.Sentinel.sln --nologo --filter "FullyQualifiedName~LiveCrossRuntimeE2ETests" \
+            --results-directory "$RUNNER_TEMP" --logger "trx;LogFileName=live.trx"
+          python3 - "$RUNNER_TEMP/live.trx" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          rows = ET.parse(sys.argv[1]).findall(".//{*}UnitTestResult")
+          if len({row.get("testName") for row in rows}) < 3 or any(row.get("outcome") != "Passed" for row in rows):
+              sys.exit("Expected all three live tests to execute and pass")
+          PY

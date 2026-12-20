@@ -1,6 +1,6 @@
 package dev.aisentinel.trainer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -23,7 +23,7 @@ class TrainerOrchestratorTest {
         props.getIfModel().setMaxDepth(3);
         SimpleMeterRegistry reg = new SimpleMeterRegistry();
         TrainerMetrics metrics = new TrainerMetrics(reg);
-        TrainerOrchestrator orch = new TrainerOrchestrator(props, new ObjectMapper(), metrics);
+        TrainerOrchestrator orch = new TrainerOrchestrator(props, JsonMapper.builder().build(), metrics);
         String template = """
             {"schemaVersion":2,"eventId":"%s","tenantId":"default","nodeId":"n","identityHash":"h",\
             "endpointSha256Hex":"%s","enforcementKeySha256Hex":"%s","observedAtEpochMillis":1,\
@@ -48,7 +48,7 @@ class TrainerOrchestratorTest {
         props.setTenantId("tenant-a");
         SimpleMeterRegistry reg = new SimpleMeterRegistry();
         TrainerMetrics metrics = new TrainerMetrics(reg);
-        TrainerOrchestrator orch = new TrainerOrchestrator(props, new ObjectMapper(), metrics);
+        TrainerOrchestrator orch = new TrainerOrchestrator(props, JsonMapper.builder().build(), metrics);
         String json = """
             {"schemaVersion":2,"eventId":"x","tenantId":"tenant-b","nodeId":"n","identityHash":"h",\
             "endpointSha256Hex":"%s","enforcementKeySha256Hex":"%s","observedAtEpochMillis":1,\
@@ -66,7 +66,7 @@ class TrainerOrchestratorTest {
         props.setTenantId("default");
         SimpleMeterRegistry reg = new SimpleMeterRegistry();
         TrainerMetrics metrics = new TrainerMetrics(reg);
-        TrainerOrchestrator orch = new TrainerOrchestrator(props, new ObjectMapper(), metrics);
+        TrainerOrchestrator orch = new TrainerOrchestrator(props, JsonMapper.builder().build(), metrics);
         String json = """
             {"schemaVersion":2,"eventId":"same","tenantId":"default","nodeId":"n","identityHash":"h",\
             "endpointSha256Hex":"%s","enforcementKeySha256Hex":"%s","observedAtEpochMillis":1,\

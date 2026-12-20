@@ -330,7 +330,7 @@ class SentinelActuatorEndpointTest {
         // Must not look like legitimate 0.0 or 1.0 risk, and must not emit a NaN token.
         assertThat(last.get("anomalyScore")).isNotEqualTo(0.0);
         assertThat(last.get("anomalyScore")).isNotEqualTo(1.0);
-        String encoded = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(last);
+        String encoded = tools.jackson.databind.json.JsonMapper.builder().build().writeValueAsString(last);
         assertThat(encoded).doesNotContain("NaN");
         assertThat(encoded).doesNotContain("Infinity");
         assertThat(encoded).contains("\"anomalyScore\":null");

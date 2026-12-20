@@ -45,4 +45,14 @@ class KafkaTrainingTransportAutoConfigurationTest {
     void registersKafkaTransportWhenEnabled() {
         runner.run(ctx -> assertThat(ctx).hasSingleBean(TrainingCandidateTransport.class));
     }
+
+    @Test
+    void doesNotRegisterKafkaTransportWhenDisabled() {
+        new ApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(
+                KafkaTrainingTransportAutoConfiguration.class,
+                SentinelAutoConfiguration.class))
+            .withUserConfiguration(KafkaAndProps.class)
+            .run(ctx -> assertThat(ctx.getBeansOfType(TrainingCandidateTransport.class)).isEmpty());
+    }
 }

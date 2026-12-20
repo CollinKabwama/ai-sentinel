@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
@@ -45,6 +46,20 @@ def sha256_file(path: Path) -> str:
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def reference_bytes(name: str, data: bytes, current: str, frozen: str) -> bytes:
+    markers = {
+        "kit-evaluation-result.json": '"softwareVersion":"{}"',
+        "evaluation-report.html": '<th>softwareVersion (packaging)</th><td>{}</td>',
+    }
+    if name not in markers or current == frozen:
+        return data
+    marker = markers[name]
+    source = marker.format(current).encode()
+    if data.count(source) != 1:
+        raise ValueError(f"{name}: expected exactly one packaging field for {current}")
+    return data.replace(source, marker.format(frozen).encode(), 1)
 
 
 def is_safe_relative(path_text: str) -> bool:
@@ -154,7 +169,12 @@ def verify_target(
             actual_sha = sha256_bytes(data)
             actual_size = len(data)
             status = "PASS"
-            if actual_sha != expected["sha256"] or actual_size != expected["sizeBytes"]:
+            try:
+                reference = reference_bytes(name, data, package["softwareVersion"], package.get("frozenVersion", package["softwareVersion"]))
+            except ValueError as exc:
+                failures.append(str(exc))
+                reference = b""
+            if sha256_bytes(reference) != expected["sha256"] or len(reference) != expected["sizeBytes"]:
                 status = "FAIL"
                 artifact_ok = False
                 failures.append(
@@ -314,6 +334,12 @@ def verify(package_path: Path, results_dir: Path, repo_root: Path) -> int:
         print("ERROR: package manifest root must be an object", file=sys.stderr)
         return 1
 
+    package["frozenVersion"] = package["softwareVersion"]
+    if package_path.resolve() == (repo_root / "evaluation/reproduction/reproduction-manifest.json").resolve():
+        version = ET.parse(repo_root / "pom.xml").findtext("{*}version")
+        if not version:
+            raise ValueError("Missing reactor version")
+        package["softwareVersion"] = version
     package_root = package_path.parent
     targets = package.get("targets")
     if not isinstance(targets, list) or not targets:
