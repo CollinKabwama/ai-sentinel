@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RedisFailOpenBehavioralBaselineStoreTest {
 
     private static final ObjectMapper JSON =
-        new ObjectMapper().setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        new ObjectMapper().setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
 
     @Test
     void redisFailureFallsBackToLocalAndIncrementsMetrics() {
