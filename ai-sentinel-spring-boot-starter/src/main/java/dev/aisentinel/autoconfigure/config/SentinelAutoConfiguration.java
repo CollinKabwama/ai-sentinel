@@ -56,7 +56,9 @@ import dev.aisentinel.autoconfigure.pilot.PilotEvidenceConfiguration;
 import dev.aisentinel.autoconfigure.web.SentinelFilter;
 import dev.aisentinel.core.pilot.NoopPilotObservationRecorder;
 import dev.aisentinel.core.pilot.PilotObservationRecorder;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import dev.aisentinel.distributed.training.NoopTrainingCandidatePublisher;
 import dev.aisentinel.distributed.training.TrainingCandidatePublisher;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -87,7 +89,11 @@ import java.util.Set;
  * Model registry refresh is registered separately in {@link dev.aisentinel.autoconfigure.model.ModelRegistryAutoConfiguration}.
  */
 @Slf4j
-@AutoConfiguration
+@AutoConfiguration(afterName = {
+    "org.springframework.boot.micrometer.metrics.autoconfigure.MetricsAutoConfiguration",
+    "org.springframework.boot.micrometer.metrics.autoconfigure.CompositeMeterRegistryAutoConfiguration",
+    "org.springframework.boot.micrometer.metrics.autoconfigure.export.simple.SimpleMetricsExportAutoConfiguration"
+})
 @ConditionalOnWebApplication
 @ConditionalOnProperty(name = "ai.sentinel.enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(SentinelProperties.class)
@@ -375,6 +381,46 @@ public class SentinelAutoConfiguration {
     @ConditionalOnProperty(name = "ai.sentinel.distributed.training-publish-enabled", havingValue = "true")
     public TrainingPublishStatus trainingPublishStatus() {
         return new TrainingPublishStatus();
+    }
+
+    /**
+     * Jackson 2 mapper for AI-Sentinel public client and internal JSON contracts.
+     * Spring Boot 4 auto-configures Jackson 3 {@code JsonMapper} for MVC; this bean preserves
+     * the 0.5.0 {@link ObjectMapper} integration surface without changing wire contracts.
+     */
+    @Bean
+    @ConditionalOnMissingBean(ObjectMapper.class)
+    public ObjectMapper aiSentinelObjectMapper() {
+        return new ObjectMapper()
+            .findAndRegisterModules()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    }
+
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    private interface WireDefaults {
+        @com.fasterxml.jackson.annotation.JsonSetter(nulls = com.fasterxml.jackson.annotation.Nulls.AS_EMPTY)
+        boolean sessionPresent();
+
+        @com.fasterxml.jackson.annotation.JsonSetter(nulls = com.fasterxml.jackson.annotation.Nulls.AS_EMPTY)
+        boolean sessionNew();
+
+        @com.fasterxml.jackson.annotation.JsonSetter(nulls = com.fasterxml.jackson.annotation.Nulls.AS_EMPTY)
+        boolean startupGraceActive();
+
+        @com.fasterxml.jackson.annotation.JsonSetter(nulls = com.fasterxml.jackson.annotation.Nulls.AS_EMPTY)
+        boolean proceed();
+
+        @com.fasterxml.jackson.annotation.JsonSetter(nulls = com.fasterxml.jackson.annotation.Nulls.AS_EMPTY)
+        boolean humanReviewRecommended();
+    }
+
+    @Bean
+    public JsonMapperBuilderCustomizer aiSentinelJackson3ContractCustomizer() {
+        return builder -> builder
+            .addMixIn(dev.aisentinel.core.contract.EvaluationRequest.class, WireDefaults.class)
+            .addMixIn(dev.aisentinel.core.contract.EvaluationResponse.class, WireDefaults.class)
+            .addMixIn(dev.aisentinel.core.contract.ContractRiskFactor.class, WireDefaults.class)
+            .addMixIn(dev.aisentinel.core.contract.ContractSecurityAdvice.class, WireDefaults.class);
     }
 
     @Bean
