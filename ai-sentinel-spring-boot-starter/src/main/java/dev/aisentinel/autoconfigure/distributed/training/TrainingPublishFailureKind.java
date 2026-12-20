@@ -1,6 +1,7 @@
 package dev.aisentinel.autoconfigure.distributed.training;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 
 import java.util.concurrent.TimeoutException;
 
@@ -17,7 +18,7 @@ enum TrainingPublishFailureKind {
             if (c instanceof TimeoutException) {
                 return KAFKA_TIMEOUT;
             }
-            if (c instanceof JsonProcessingException) {
+            if (c instanceof JsonProcessingException || c instanceof JacksonException) {
                 return SERIALIZATION;
             }
         }

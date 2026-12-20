@@ -1,21 +1,20 @@
 package dev.aisentinel.benchmark.compare;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
 final class ComparisonAdapters {
 
-    private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules();
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private ComparisonAdapters() {
     }
@@ -198,9 +197,7 @@ final class ComparisonAdapters {
     private static Map<String, String> params(JsonNode node) {
         Map<String, String> params = new TreeMap<>();
         if (node != null && node.isObject()) {
-            Iterator<Map.Entry<String, JsonNode>> fields = node.fields();
-            while (fields.hasNext()) {
-                Map.Entry<String, JsonNode> field = fields.next();
+            for (Map.Entry<String, JsonNode> field : node.properties()) {
                 params.put(field.getKey(), field.getValue().asText(""));
             }
         }

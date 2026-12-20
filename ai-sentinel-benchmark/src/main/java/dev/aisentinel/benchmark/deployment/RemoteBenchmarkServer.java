@@ -1,6 +1,6 @@
 package dev.aisentinel.benchmark.deployment;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import dev.aisentinel.autoconfigure.config.SentinelProperties;
@@ -51,7 +51,7 @@ import java.util.concurrent.Executors;
 final class RemoteBenchmarkServer implements AutoCloseable {
 
     private final int port;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper objectMapper;
     private final RemoteFaultController faults;
     private final BenchmarkSentinelMetrics metrics;
     private final RemoteEvaluationController controller;
@@ -71,7 +71,7 @@ final class RemoteBenchmarkServer implements AutoCloseable {
         this.metrics = metrics;
         this.redisConnectionFactory = redisConnectionFactory;
         this.redisBehaviorStore = redisBehaviorStore;
-        this.objectMapper = new ObjectMapper().findAndRegisterModules();
+        this.objectMapper = JsonMapper.builder().build();
         this.faults = new RemoteFaultController();
     }
 

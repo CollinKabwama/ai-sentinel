@@ -1,8 +1,6 @@
 package dev.aisentinel.benchmark.deployment;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,10 +10,7 @@ import java.util.Map;
 
 final class ResourceBenchmarkResultWriter {
 
-    private static final ObjectMapper JSON = new ObjectMapper()
-        .findAndRegisterModules()
-        .enable(SerializationFeature.INDENT_OUTPUT)
-        .setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
+    private static final JsonMapper JSON = dev.aisentinel.benchmark.BenchmarkJsonMapper.prettyNonNullMapper();
 
     private ResourceBenchmarkResultWriter() {
     }

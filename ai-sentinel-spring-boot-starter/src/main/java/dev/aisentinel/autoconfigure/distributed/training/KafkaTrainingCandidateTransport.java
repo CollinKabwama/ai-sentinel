@@ -1,34 +1,63 @@
 package dev.aisentinel.autoconfigure.distributed.training;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.aisentinel.autoconfigure.json.SentinelJsonMappers;
 import dev.aisentinel.distributed.training.TrainingCandidateRecord;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
  * Publishes JSON candidates to Kafka. Intended for optional {@code spring-kafka} on the classpath.
- * Send wait is bounded and clamped so slow brokers cannot pin workers for unbounded time.
+ * The completion wait is bounded; synchronous producer submission uses the host producer’s max.block.ms.
  */
 public final class KafkaTrainingCandidateTransport implements TrainingCandidateTransport {
 
-    /** Hard upper bound for worker blocking on producer send completion (telemetry path). */
+    /** Upper bound for the future wait after producer submission (telemetry path). */
     public static final long MAX_SEND_TIMEOUT_MILLIS = 10_000L;
 
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final String topic;
-    private final ObjectMapper objectMapper;
+    private final JsonWriter jsonWriter;
     private final long sendTimeoutMillis;
 
+    public static KafkaTrainingCandidateTransport withJsonMapper(KafkaTemplate<String, String> kafkaTemplate,
+                                                                String topic, JsonMapper jsonMapper, long sendTimeoutMillis) {
+        return new KafkaTrainingCandidateTransport(kafkaTemplate, topic, jsonMapper, sendTimeoutMillis);
+    }
+
+    private KafkaTrainingCandidateTransport(KafkaTemplate<String, String> kafkaTemplate,
+                                           String topic,
+                                           JsonMapper jsonMapper,
+                                           long sendTimeoutMillis) {
+        this.kafkaTemplate = kafkaTemplate;
+        this.topic = topic != null && !topic.isBlank() ? topic : "aisentinel.training.candidates";
+        JsonMapper mapper = jsonMapper != null ? jsonMapper : SentinelJsonMappers.defaults();
+        this.jsonWriter = mapper::writeValueAsString;
+        this.sendTimeoutMillis = clampSendTimeoutMillis(sendTimeoutMillis);
+    }
+
+    /**
+     * Published 0.5.0 constructor retained for binary compatibility.
+     *
+     * @deprecated Use {@link #withJsonMapper(KafkaTemplate, String, JsonMapper, long)}.
+     */
+    @Deprecated
     public KafkaTrainingCandidateTransport(KafkaTemplate<String, String> kafkaTemplate,
                                            String topic,
                                            ObjectMapper objectMapper,
                                            long sendTimeoutMillis) {
         this.kafkaTemplate = kafkaTemplate;
         this.topic = topic != null && !topic.isBlank() ? topic : "aisentinel.training.candidates";
-        this.objectMapper = objectMapper != null ? objectMapper : new ObjectMapper();
+        if (objectMapper == null) {
+            JsonMapper mapper = SentinelJsonMappers.defaults();
+            this.jsonWriter = mapper::writeValueAsString;
+        } else {
+            this.jsonWriter = objectMapper::writeValueAsString;
+        }
         this.sendTimeoutMillis = clampSendTimeoutMillis(sendTimeoutMillis);
     }
 
@@ -42,11 +71,16 @@ public final class KafkaTrainingCandidateTransport implements TrainingCandidateT
 
     @Override
     public void send(TrainingCandidateRecord record) throws Exception {
-        String json = objectMapper.writeValueAsString(TrainingCandidateJson.toMap(record));
+        String json = jsonWriter.write(TrainingCandidateJson.toMap(record));
         String key = record.identityHash() != null && !record.identityHash().isBlank()
             ? record.identityHash()
             : record.tenantId();
         CompletableFuture<SendResult<String, String>> future = kafkaTemplate.send(topic, key, json);
         future.get(sendTimeoutMillis, TimeUnit.MILLISECONDS);
+    }
+
+    @FunctionalInterface
+    private interface JsonWriter {
+        String write(Object value) throws Exception;
     }
 }

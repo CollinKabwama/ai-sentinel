@@ -1,12 +1,15 @@
 package dev.aisentinel.autoconfigure.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.aisentinel.autoconfigure.json.SentinelJsonMappers;
 import dev.aisentinel.model.ModelArtifactMetadata;
 import dev.aisentinel.model.ModelRegistryReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,11 +28,39 @@ public final class FilesystemModelRegistry implements ModelRegistryReader {
     private static final Logger log = LoggerFactory.getLogger(FilesystemModelRegistry.class);
 
     private final Path root;
-    private final ObjectMapper objectMapper;
+    private final TreeReader treeReader;
 
+    public FilesystemModelRegistry(Path root) {
+        this(root, SentinelJsonMappers.defaults());
+    }
+
+    public static FilesystemModelRegistry withJsonMapper(Path root, JsonMapper jsonMapper) {
+        return new FilesystemModelRegistry(root, jsonMapper);
+    }
+
+    private FilesystemModelRegistry(Path root, JsonMapper jsonMapper) {
+        this.root = root.toAbsolutePath().normalize();
+        JsonMapper mapper = jsonMapper != null ? jsonMapper : SentinelJsonMappers.defaults();
+        this.treeReader = file -> mapper.readTree(file);
+    }
+
+    /**
+     * Published 0.5.0 constructor retained for binary compatibility.
+     *
+     * @deprecated Use {@link #withJsonMapper(Path, JsonMapper)}.
+     */
+    @Deprecated
     public FilesystemModelRegistry(Path root, ObjectMapper objectMapper) {
         this.root = root.toAbsolutePath().normalize();
-        this.objectMapper = objectMapper != null ? objectMapper : new ObjectMapper();
+        if (objectMapper == null) {
+            JsonMapper mapper = SentinelJsonMappers.defaults();
+            this.treeReader = file -> mapper.readTree(file);
+        } else {
+            this.treeReader = file -> {
+                com.fasterxml.jackson.databind.JsonNode n = objectMapper.readTree(file);
+                return SentinelJsonMappers.defaults().readTree(n.toString());
+            };
+        }
     }
 
     @Override
@@ -40,7 +71,7 @@ public final class FilesystemModelRegistry implements ModelRegistryReader {
             return Optional.empty();
         }
         try {
-            JsonNode rootNode = objectMapper.readTree(activeFile.toFile());
+            JsonNode rootNode = treeReader.read(activeFile.toFile());
             String modelVersion = text(rootNode, "modelVersion");
             if (modelVersion.isBlank()) {
                 return Optional.empty();
@@ -50,9 +81,9 @@ public final class FilesystemModelRegistry implements ModelRegistryReader {
                 log.debug("Missing meta for active modelVersion={} tenant={}", modelVersion, t);
                 return Optional.empty();
             }
-            JsonNode n = objectMapper.readTree(metaFile.toFile());
+            JsonNode n = treeReader.read(metaFile.toFile());
             return Optional.of(parseMetadata(n));
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             log.debug("Failed to read registry pointer for tenant {}: {}", t, e.toString());
             return Optional.empty();
         }
@@ -112,5 +143,10 @@ public final class FilesystemModelRegistry implements ModelRegistryReader {
             return 0L;
         }
         return n.get(field).asLong(0L);
+    }
+
+    @FunctionalInterface
+    private interface TreeReader {
+        JsonNode read(File file) throws IOException;
     }
 }
