@@ -153,10 +153,9 @@
                                         <onlyModified>false</onlyModified>
                                         <breakBuildOnBinaryIncompatibleModifications>true</breakBuildOnBinaryIncompatibleModifications>
                                         <breakBuildOnSourceIncompatibleModifications>true</breakBuildOnSourceIncompatibleModifications>
-                                        <ignoreMissingClasses>true</ignoreMissingClasses>
+                                        <ignoreMissingClasses>false</ignoreMissingClasses>
                                         <!--
-                                          Compatibility baseline is published 0.3.0.
-                                          Prior 0.2.0-era auto-configuration @Bean exclude removed after retarget.
+                                          Compatibility baseline is published 0.5.0.
                                         -->
                                     </parameter>
                                 </configuration>

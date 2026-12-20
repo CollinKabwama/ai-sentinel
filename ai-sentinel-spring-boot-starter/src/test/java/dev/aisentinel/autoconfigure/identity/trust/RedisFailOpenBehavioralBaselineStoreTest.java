@@ -224,8 +224,13 @@ class RedisFailOpenBehavioralBaselineStoreTest {
         };
         RedisFailOpenBehavioralBaselineStore store =
             new RedisFailOpenBehavioralBaselineStore(tpl, memory, props, metrics);
+        long started = System.nanoTime();
         store.updateAndGetPrevious("p:slow", "/a", 0L, 0, 1L);
+        long elapsedMs = (System.nanoTime() - started) / 1_000_000L;
         assertThat(failure.get()).isEqualTo(1);
+        assertThat(elapsedMs)
+            .as("caller timeout must return without waiting for the blocked Redis command")
+            .isLessThan(2_000L);
         store.destroy();
     }
 

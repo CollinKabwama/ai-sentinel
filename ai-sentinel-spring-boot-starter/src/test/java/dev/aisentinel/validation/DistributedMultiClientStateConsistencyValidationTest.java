@@ -45,7 +45,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Same-version multi-client Redis state consistency / divergence evidence (single JVM, two independent
@@ -81,7 +80,7 @@ class DistributedMultiClientStateConsistencyValidationTest {
                 }
             }
             REDIS.set(null);
-            assumeTrue(false, "Docker Redis unavailable (redis:7-alpine via docker CLI): " + e);
+            DockerTestSupport.failOrSkip("Docker Redis unavailable (redis:7-alpine via docker CLI)", e);
         }
     }
 
