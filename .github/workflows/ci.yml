@@ -1,5 +1,5 @@
 # PR validation for main and dev: full reactor build + tests.
-# Docker/Redis suites must execute; a skipped or zero-test infrastructure suite fails CI.
+# Docker Redis and Kafka suites must execute; a skipped or zero-test infrastructure suite fails CI.
 
 name: CI
 
@@ -39,7 +39,7 @@ jobs:
       - name: Build and test (reactor)
         run: mvn -B -ntp verify
 
-      - name: Require Redis/Docker suites to execute
+      - name: Require Redis and Kafka Docker suites to execute
         run: python3 scripts/assert-docker-tests-executed.py
 
       - name: Public API compatibility (vs published 0.5.0)

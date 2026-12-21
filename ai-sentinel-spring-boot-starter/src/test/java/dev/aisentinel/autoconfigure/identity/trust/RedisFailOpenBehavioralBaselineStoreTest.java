@@ -1,7 +1,7 @@
 package dev.aisentinel.autoconfigure.identity.trust;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.autoconfigure.config.SentinelProperties;
 import dev.aisentinel.core.identity.trust.BehavioralBaselineEntry;
 import dev.aisentinel.core.identity.trust.BehavioralBaselineMerge;
@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -26,8 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class RedisFailOpenBehavioralBaselineStoreTest {
 
-    private static final ObjectMapper JSON =
-        new ObjectMapper().setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
+    private static final JsonMapper JSON =
+        dev.aisentinel.autoconfigure.json.SentinelJsonMappers.nonNull();
 
     @Test
     void redisFailureFallsBackToLocalAndIncrementsMetrics() {
@@ -191,6 +192,40 @@ class RedisFailOpenBehavioralBaselineStoreTest {
         assertThat(success.get()).isEqualTo(1);
 
         store.destroy();
+    }
+
+    @Test
+    void timedOutCommandsRemainBoundedUntilIoFinishes() {
+        SentinelProperties props = propsDistributedOn();
+        props.getIdentity().getTrust().getDistributed().setCommandTimeout(Duration.ofMillis(2));
+        CountDownLatch release = new CountDownLatch(1);
+        AtomicInteger calls = new AtomicInteger();
+        StringRedisTemplate blocked = new StringRedisTemplate() {
+            @Override
+            public void afterPropertiesSet() {}
+
+            @Override
+            public <T> T execute(RedisScript<T> script, List<String> keys, Object... args) {
+                calls.incrementAndGet();
+                try {
+                    release.await();
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                }
+                return null;
+            }
+        };
+        var store = new RedisFailOpenBehavioralBaselineStore(blocked,
+            new IdentityBehavioralBaselineStore(Duration.ofMinutes(1), 10), props, SentinelMetrics.NOOP);
+        try {
+            for (int attempt = 0; attempt < 300; attempt++) {
+                store.updateAndGetPrevious("bounded", "/", 1L, 2, System.currentTimeMillis());
+            }
+            assertThat(calls.get()).isBetween(1, 256);
+        } finally {
+            release.countDown();
+            store.destroy();
+        }
     }
 
     @Test

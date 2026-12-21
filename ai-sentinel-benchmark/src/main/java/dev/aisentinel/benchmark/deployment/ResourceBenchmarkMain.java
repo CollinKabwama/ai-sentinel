@@ -1,6 +1,6 @@
 package dev.aisentinel.benchmark.deployment;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.autoconfigure.evaluation.RemoteEvaluationClient;
 import dev.aisentinel.autoconfigure.web.RemoteEvaluationController;
 import dev.aisentinel.benchmark.EnvironmentMetadata;
@@ -23,7 +23,7 @@ import java.util.Map;
 
 public final class ResourceBenchmarkMain {
 
-    private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules();
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private ResourceBenchmarkMain() {
     }
@@ -102,7 +102,7 @@ public final class ResourceBenchmarkMain {
             server.start();
             for (Integer concurrency : config.remoteConcurrency()) {
                 BenchmarkSentinelMetrics metrics = new BenchmarkSentinelMetrics();
-                RemoteEvaluationClient client = new RemoteEvaluationClient(
+                RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
                     server.baseUrl(),
                     RemoteEvaluationController.PATH,
                     DeploymentBenchmarkMain.API_KEY,
@@ -136,7 +136,7 @@ public final class ResourceBenchmarkMain {
             localTrust.start();
             for (Integer concurrency : config.redisConcurrency()) {
                 BenchmarkSentinelMetrics metrics = new BenchmarkSentinelMetrics();
-                RemoteEvaluationClient client = new RemoteEvaluationClient(
+                RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
                     localTrust.baseUrl(),
                     RemoteEvaluationController.PATH,
                     DeploymentBenchmarkMain.API_KEY,
@@ -166,7 +166,7 @@ public final class ResourceBenchmarkMain {
                 server.start();
                 for (Integer concurrency : config.redisConcurrency()) {
                     BenchmarkSentinelMetrics metrics = new BenchmarkSentinelMetrics();
-                    RemoteEvaluationClient client = new RemoteEvaluationClient(
+                    RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
                         server.baseUrl(),
                         RemoteEvaluationController.PATH,
                         DeploymentBenchmarkMain.API_KEY,

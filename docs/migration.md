@@ -28,7 +28,8 @@ For the full user-facing change list, see the root [`CHANGELOG.md`](../CHANGELOG
 
 - Java **21** retained.
 - Spring Boot **4.2.x**, Spring Framework **7.x**, Spring Security **7.x** (as managed by Boot 4.2.1 on this candidate).
-- Jackson 3 is the Spring Boot 4 MVC JSON stack. The public `RemoteEvaluationClient` still accepts a Jackson 2 `ObjectMapper` for 0.5.0 binary compatibility. The starter keeps Jackson 2 on the classpath because Boot 4 no longer auto-configures a Jackson 2 mapper. Remaining Jackson 2 usage is for that public client API, Redis/Kafka JSON payloads, trainer parsers, and unpublished benchmark report writers.
+- Jackson 3 is the Spring Boot 4 MVC JSON stack and the internal trainer, benchmark, Kafka, registry, and Redis trust-baseline JSON implementation. The public `RemoteEvaluationClient` still accepts a Jackson 2 `ObjectMapper` for 0.5.0 binary compatibility. The starter keeps Jackson 2 on the classpath because Boot 4 no longer auto-configures a Jackson 2 mapper and published 0.5.0 constructors still accept `ObjectMapper`.
+- Redis remains optional. Connection settings use `spring.data.redis.*`. Behavioural flags, key prefixes, TTLs and caller timeouts remain under `ai.sentinel.*`. Existing 0.5.0 trust-baseline JSON field names are unchanged; consumers do not need a stored-state migration. Identity trust can run in-memory without Redis classes on the classpath.
 - .NET **10** LTS.
 
 Spring Boot 3 compatibility is a documented migration boundary. This release does not ship a second Boot 3 starter.
@@ -39,7 +40,7 @@ The starter restores Boot 3 / Jackson 2 wire leniency only for evaluation DTOs o
 
 ### Source and binary compatibility
 
-japicmp against published **0.5.0** reported PATCH-level results for `ai-sentinel-core` and `ai-sentinel-spring-boot-starter`. Additive starter methods register an `ObjectMapper` and a Jackson 3 `JsonMapperBuilderCustomizer`. Auto-configuration ordering follows Boot 4 Micrometer / Data Redis package names.
+Against published **0.5.0**, japicmp reports PATCH for core and MINOR for the starter. Jackson 2 constructors remain available. Prefer the Jackson 3 `withJsonMapper(...)` factories for the remote client, registry and training transports. Named factories avoid ambiguous calls with a null legacy mapper. Spring uses Jackson 3 internally; the compatibility mapper backs off for application-owned Jackson 2 beans.
 
 `HttpStatus.PAYLOAD_TOO_LARGE` is not part of the published library contract; the remote controller now uses `CONTENT_TOO_LARGE` (HTTP 413).
 

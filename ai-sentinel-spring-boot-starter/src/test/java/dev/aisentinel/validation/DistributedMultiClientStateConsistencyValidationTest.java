@@ -1,7 +1,7 @@
 package dev.aisentinel.validation;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.autoconfigure.config.SentinelProperties;
 import dev.aisentinel.autoconfigure.distributed.DistributedQuarantineKeyBuilder;
 import dev.aisentinel.autoconfigure.distributed.DistributedQuarantineStatus;
@@ -48,7 +48,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Same-version multi-client Redis state consistency / divergence evidence (single JVM, two independent
- * Lettuce clients against one ephemeral {@code redis:7-alpine} container started via the Docker CLI —
+ * Lettuce clients against one ephemeral {@code redis:7.4.11-alpine} container started via the Docker CLI —
  * same image as Testcontainers / deployment Redis helpers).
  * <p>
  * Proves supported shared state is Redis-authoritative under write A→read B, write B→read A, fresh-client
@@ -58,9 +58,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class DistributedMultiClientStateConsistencyValidationTest {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final String TENANT = "consistency-tenant";
-    private static final String REDIS_IMAGE = "redis:7-alpine";
+    private static final String REDIS_IMAGE = "redis:7.4.11-alpine";
 
     private static final AtomicReference<DockerRedis> REDIS = new AtomicReference<>();
 
@@ -80,7 +80,7 @@ class DistributedMultiClientStateConsistencyValidationTest {
                 }
             }
             REDIS.set(null);
-            DockerTestSupport.failOrSkip("Docker Redis unavailable (redis:7-alpine via docker CLI)", e);
+            DockerTestSupport.failOrSkip("Docker Redis unavailable (redis:7.4.11-alpine via docker CLI)", e);
         }
     }
 
@@ -531,7 +531,7 @@ class DistributedMultiClientStateConsistencyValidationTest {
     }
 
     /**
-     * Ephemeral {@code redis:7-alpine} via Docker CLI (same image as Testcontainers / RedisContainerSupport).
+     * Ephemeral {@code redis:7.4.11-alpine} via Docker CLI (same image as Testcontainers / RedisContainerSupport).
      */
     private static final class DockerRedis implements AutoCloseable {
         private final String containerName;

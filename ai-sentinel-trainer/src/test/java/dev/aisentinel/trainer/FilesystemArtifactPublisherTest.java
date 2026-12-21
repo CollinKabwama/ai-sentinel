@@ -1,6 +1,6 @@
 package dev.aisentinel.trainer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.model.ModelArtifactMetadata;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -14,7 +14,7 @@ class FilesystemArtifactPublisherTest {
 
     @Test
     void publishWritesActivePointerAndPayload(@TempDir Path registryRoot) throws Exception {
-        FilesystemArtifactPublisher publisher = new FilesystemArtifactPublisher(new ObjectMapper());
+        FilesystemArtifactPublisher publisher = new FilesystemArtifactPublisher(JsonMapper.builder().build());
         byte[] payload = new byte[] { 1, 2, 3, 4 };
         ModelArtifactMetadata meta = FilesystemArtifactPublisher.buildMetadata(
             "acme",

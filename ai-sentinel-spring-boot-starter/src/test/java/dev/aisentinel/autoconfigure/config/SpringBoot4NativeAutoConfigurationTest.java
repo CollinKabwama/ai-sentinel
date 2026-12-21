@@ -116,6 +116,13 @@ class SpringBoot4NativeAutoConfigurationTest {
     }
 
     @Test
+    void defaultTransportDoesNotResolveUnrelatedJackson2Beans() {
+        sentinelRunner.withBean("firstMapper", ObjectMapper.class, ObjectMapper::new)
+            .withBean("secondMapper", ObjectMapper.class, ObjectMapper::new)
+            .run(context -> assertThat(context).hasSingleBean(TrainingCandidateTransport.class));
+    }
+
+    @Test
     void hostJsonMapperKeepsStrictUnknownPropertyHandling() {
         jacksonRunner
             .withBean(JsonMapperBuilderCustomizer.class, () -> builder ->

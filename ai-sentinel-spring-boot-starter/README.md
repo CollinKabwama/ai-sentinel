@@ -10,4 +10,6 @@ Depends on **`ai-sentinel-core`**. Custom beans replace defaults via `@Condition
 
 Candidate scorer validation/loading/evaluation/shadow/lifecycle types live in **`ai-sentinel-core`** and are packaged from **0.4.0** onward (**0.5.0** includes them plus the Evaluation Kit). Ordinary starter usage does **not** require configuring a candidate scorer, shadow scoring, or lifecycle governance. Lifecycle promotion does not rewire the starter's authoritative scorer (`PROMOTED != PRODUCTION DEPLOYED`).
 
+Kafka export is opt-in. Supply Spring Kafka and a host `KafkaTemplate<String, String>` using string serializers; without a template the default transport logs instead. Jackson 3 encodes the event before submission. The completion timeout does not bound synchronous producer metadata or buffer waits; configure `max.block.ms` on the host producer. An interrupted or timed-out send may still deliver. No replay or exactly-once guarantee is provided.
+
 **Next:** [Root README](../README.md) · [Configuration](../docs/configuration.md) · [Migration](../docs/migration.md) · [Architecture](../ARCHITECTURE.md) · [Candidate contracts](../docs/contracts/SCORER_ARTIFACT.md)

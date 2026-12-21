@@ -1,6 +1,6 @@
 package dev.aisentinel.trainer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.core.scoring.IsolationForestModel;
 import dev.aisentinel.core.scoring.IsolationForestModelCodec;
 import dev.aisentinel.core.scoring.IsolationForestTrainer;
@@ -26,14 +26,14 @@ public class TrainerOrchestrator {
     private final BoundedIfSampleBuffer buffer;
     private final FilesystemArtifactPublisher publisher;
     private final TrainerMetrics metrics;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper objectMapper;
     private final BoundedEventIdDeduper eventIdDeduper;
 
     public TrainerOrchestrator(TrainerProperties props,
-                               ObjectMapper objectMapper,
+                               JsonMapper objectMapper,
                                TrainerMetrics metrics) {
         this.props = props;
-        this.objectMapper = objectMapper != null ? objectMapper : new ObjectMapper();
+        this.objectMapper = objectMapper != null ? objectMapper : TrainerJsonMapper.create();
         this.parser = new TrainingCandidateMessageParser(this.objectMapper);
         int cap = props.getBuffer().getMaxSamples() > 0 ? props.getBuffer().getMaxSamples() : 50_000;
         this.buffer = new BoundedIfSampleBuffer(cap);

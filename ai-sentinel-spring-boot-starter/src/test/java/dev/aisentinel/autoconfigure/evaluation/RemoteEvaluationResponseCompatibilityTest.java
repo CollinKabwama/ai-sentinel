@@ -1,7 +1,7 @@
 package dev.aisentinel.autoconfigure.evaluation;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 import com.sun.net.httpserver.HttpServer;
 import dev.aisentinel.autoconfigure.web.RemoteEvaluationController;
 import dev.aisentinel.core.contract.EvaluationRequest;
@@ -33,8 +33,9 @@ class RemoteEvaluationResponseCompatibilityTest {
 
     @Test
     void unknownEvaluationResponseFieldsAreIgnoredWithStrictHostMapper() throws Exception {
-        ObjectMapper strictMapper = new ObjectMapper().findAndRegisterModules();
-        strictMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true);
+        JsonMapper strictMapper = JsonMapper.builder()
+            .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
 
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext(RemoteEvaluationController.PATH, exchange -> {
@@ -53,7 +54,7 @@ class RemoteEvaluationResponseCompatibilityTest {
         server.start();
         try {
             List<String> outcomes = Collections.synchronizedList(new ArrayList<>());
-            RemoteEvaluationClient client = new RemoteEvaluationClient(
+            RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
                 "http://127.0.0.1:" + server.getAddress().getPort(),
                 RemoteEvaluationController.PATH,
                 API_KEY,
@@ -82,8 +83,9 @@ class RemoteEvaluationResponseCompatibilityTest {
 
     @Test
     void malformedKnownEvaluationResponseFieldsStillFailOpen() throws Exception {
-        ObjectMapper strictMapper = new ObjectMapper().findAndRegisterModules();
-        strictMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true);
+        JsonMapper strictMapper = JsonMapper.builder()
+            .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
 
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext(RemoteEvaluationController.PATH, exchange -> {
@@ -103,7 +105,7 @@ class RemoteEvaluationResponseCompatibilityTest {
         server.start();
         try {
             List<String> outcomes = Collections.synchronizedList(new ArrayList<>());
-            RemoteEvaluationClient client = new RemoteEvaluationClient(
+            RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
                 "http://127.0.0.1:" + server.getAddress().getPort(),
                 RemoteEvaluationController.PATH,
                 API_KEY,

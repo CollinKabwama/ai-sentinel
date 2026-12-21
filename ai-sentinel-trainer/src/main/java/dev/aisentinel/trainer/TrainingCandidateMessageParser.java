@@ -1,7 +1,8 @@
 package dev.aisentinel.trainer;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.core.model.FeatureSchema;
 import dev.aisentinel.distributed.training.TrainingCandidateRecord;
 
@@ -14,14 +15,19 @@ import java.util.List;
  */
 public final class TrainingCandidateMessageParser {
 
-    private final ObjectMapper mapper;
+    private final JsonMapper mapper;
 
-    public TrainingCandidateMessageParser(ObjectMapper mapper) {
-        this.mapper = mapper != null ? mapper : new ObjectMapper();
+    public TrainingCandidateMessageParser(JsonMapper mapper) {
+        this.mapper = mapper != null ? mapper : TrainerJsonMapper.create();
     }
 
     public TrainingCandidateRecord parse(String json) throws IOException {
-        JsonNode n = mapper.readTree(json);
+        JsonNode n;
+        try {
+            n = mapper.readTree(json);
+        } catch (JacksonException e) {
+            throw new IOException("malformed training candidate JSON", e);
+        }
         int schema = n.path("schemaVersion").asInt(-1);
         if (schema != TrainingCandidateRecord.CURRENT_SCHEMA_VERSION
             && schema != TrainingCandidateRecord.SCHEMA_VERSION_2) {

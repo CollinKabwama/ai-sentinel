@@ -335,7 +335,7 @@ Related property detail: [`configuration.md`](configuration.md) (fail-open repor
 ## Distributed deployment notes
 
 * Local single-instance behavior is the default and fully exercised in unit/integration tests.
-* Redis quarantine/throttle/trust and Kafka training publish are **optional**, fail-open, and validated with Testcontainers / local Docker Redis (`redis:7-alpine`) where Docker is available.
+* Redis quarantine/throttle/trust and Kafka training publish are **optional**, fail-open, and validated with Testcontainers / local Docker Redis (`redis:7.4.11-alpine`) where Docker is available. Redis 8.4 is compatibility-tested; the supported documented baseline remains Redis 7.x.
 * Testcontainers / single-JVM suites are **not** a substitute for production multi-process proof.
 
 ### Distributed test coverage (what is / is not proven)
@@ -343,7 +343,9 @@ Related property detail: [`configuration.md`](configuration.md) (fail-open repor
 | Area | Automated coverage today | Still untested here |
 |------|--------------------------|---------------------|
 | Cluster quarantine write → Redis → read (A→B) | Testcontainers single-JVM; second Lettuce client stands in for a peer | Separate OS processes / hosts; rolling restart races across nodes |
-| Multi-client Redis state consistency / divergence (same-version) | Dual independent Lettuce clients + ephemeral `redis:7-alpine`: quarantine A↔B + clear + fresh client; identity trust baseline A↔B + raw JSON converge + Lua concurrent updates; cluster throttle shared counter; key-prefix isolation; peer reconnect re-read | Mixed client versions; rolling deploy; multi-process / multi-host; Redis Cluster / HA / partitions |
+| Multi-client Redis state consistency / divergence (same-version) | Dual independent Lettuce clients + ephemeral `redis:7.4.11-alpine`: quarantine A↔B + clear + fresh client; identity trust baseline A↔B + raw JSON converge + Lua concurrent updates; cluster throttle shared counter; key-prefix isolation; peer reconnect re-read | Mixed client versions; rolling deploy; multi-process / multi-host; Redis Cluster / HA / partitions |
+| Stored-state compatibility (0.5.0 JSON → 0.6.0 reader) | Synthetic trust JSON, quarantine decimal strings, missing optional fields, TTL refresh against disposable Redis | Production data; mixed-version writers; Redis Cluster |
+| Redis 8.x compatibility probe | Trust / quarantine / throttle round-trip against `redis:8.4.10-alpine` | Raising the minimum Redis server requirement |
 | Cluster throttle | Unit tests with mocked Redis; fail-open paths; live dual-client shared counter (above) | Concurrent JVMs / multi-host throttle fairness |
 | Distributed trust baselines | Unit tests with mocked Redis + fail-open fallback; live dual-client continuity (above) | Multi-JVM trust under network partition |
 | Training publish / Kafka | Publisher unit / bounded fail-open tests | Broker E2E across publishers and trainer instances |

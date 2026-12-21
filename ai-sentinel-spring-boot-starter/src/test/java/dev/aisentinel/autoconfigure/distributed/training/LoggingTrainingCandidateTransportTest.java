@@ -1,6 +1,6 @@
 package dev.aisentinel.autoconfigure.distributed.training;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.distributed.training.TrainingCandidateRecord;
 import org.junit.jupiter.api.Test;
 
@@ -31,7 +31,7 @@ class LoggingTrainingCandidateTransportTest {
             "ENFORCE",
             true,
             false);
-        LoggingTrainingCandidateTransport transport = new LoggingTrainingCandidateTransport(new ObjectMapper());
+        LoggingTrainingCandidateTransport transport = LoggingTrainingCandidateTransport.withJsonMapper(JsonMapper.builder().build());
 
         assertThatCode(() -> transport.send(record)).doesNotThrowAnyException();
     }

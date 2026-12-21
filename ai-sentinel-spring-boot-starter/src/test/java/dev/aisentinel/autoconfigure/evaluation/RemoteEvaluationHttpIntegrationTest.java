@@ -2,7 +2,7 @@ package dev.aisentinel.autoconfigure.evaluation;
 
 import dev.aisentinel.autoconfigure.web.RemoteEvaluationController;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.sun.net.httpserver.HttpServer;
 import dev.aisentinel.core.contract.EvaluationFailureResponses;
 import dev.aisentinel.core.contract.EvaluationRequest;
@@ -51,7 +51,7 @@ class RemoteEvaluationHttpIntegrationTest {
 
     private HttpServer server;
     private int port;
-    private ObjectMapper mapper;
+    private JsonMapper mapper;
     private LocalEvaluationExecutor localExecutor;
     private AnomalyScorer sharedScorer;
     private AtomicInteger httpHits;
@@ -59,7 +59,7 @@ class RemoteEvaluationHttpIntegrationTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        mapper = new ObjectMapper().findAndRegisterModules();
+        mapper = JsonMapper.builder().build();
         httpHits = new AtomicInteger();
         outcomes = new ArrayList<>();
         sharedScorer = new MutableScorer(0.05);
@@ -159,7 +159,7 @@ class RemoteEvaluationHttpIntegrationTest {
 
     @Test
     void connectionRefusalIsRemoteFailureNotHighRisk() {
-        RemoteEvaluationClient bad = new RemoteEvaluationClient(
+        RemoteEvaluationClient bad = RemoteEvaluationClient.withJsonMapper(
             "http://127.0.0.1:1",
             RemoteEvaluationController.PATH,
             API_KEY,
@@ -177,7 +177,7 @@ class RemoteEvaluationHttpIntegrationTest {
 
     @Test
     void authRejectedIsRemoteFailure() {
-        RemoteEvaluationClient badKey = new RemoteEvaluationClient(
+        RemoteEvaluationClient badKey = RemoteEvaluationClient.withJsonMapper(
             "http://127.0.0.1:" + port,
             RemoteEvaluationController.PATH,
             "wrong-key",
@@ -206,7 +206,7 @@ class RemoteEvaluationHttpIntegrationTest {
         });
         weird.start();
         try {
-            RemoteEvaluationClient client = new RemoteEvaluationClient(
+            RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
                 "http://127.0.0.1:" + weird.getAddress().getPort(),
                 RemoteEvaluationController.PATH,
                 API_KEY,
@@ -236,7 +236,7 @@ class RemoteEvaluationHttpIntegrationTest {
 
     @Test
     void localFallbackUsesLocalResult() {
-        RemoteEvaluationExecutor remote = new RemoteEvaluationExecutor(new RemoteEvaluationClient(
+        RemoteEvaluationExecutor remote = new RemoteEvaluationExecutor(RemoteEvaluationClient.withJsonMapper(
             "http://127.0.0.1:1",
             RemoteEvaluationController.PATH,
             API_KEY,
@@ -285,7 +285,7 @@ class RemoteEvaluationHttpIntegrationTest {
         });
         probe.start();
         try {
-            new RemoteEvaluationClient(
+            RemoteEvaluationClient.withJsonMapper(
                 "http://127.0.0.1:" + probe.getAddress().getPort(),
                 RemoteEvaluationController.PATH,
                 API_KEY,
@@ -303,7 +303,7 @@ class RemoteEvaluationHttpIntegrationTest {
     }
 
     private RemoteEvaluationClient client() {
-        return new RemoteEvaluationClient(
+        return RemoteEvaluationClient.withJsonMapper(
             "http://127.0.0.1:" + port,
             RemoteEvaluationController.PATH,
             API_KEY,

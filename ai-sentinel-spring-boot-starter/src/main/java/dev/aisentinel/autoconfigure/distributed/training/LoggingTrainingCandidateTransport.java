@@ -1,8 +1,10 @@
 package dev.aisentinel.autoconfigure.distributed.training;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.aisentinel.autoconfigure.json.SentinelJsonMappers;
 import dev.aisentinel.distributed.training.TrainingCandidateRecord;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -14,10 +16,34 @@ import java.util.Map;
 @Slf4j
 public final class LoggingTrainingCandidateTransport implements TrainingCandidateTransport {
 
-    private final ObjectMapper objectMapper;
+    private final JsonWriter jsonWriter;
 
+    public LoggingTrainingCandidateTransport() {
+        this(SentinelJsonMappers.defaults());
+    }
+
+    public static LoggingTrainingCandidateTransport withJsonMapper(JsonMapper jsonMapper) {
+        return new LoggingTrainingCandidateTransport(jsonMapper);
+    }
+
+    private LoggingTrainingCandidateTransport(JsonMapper jsonMapper) {
+        JsonMapper mapper = jsonMapper != null ? jsonMapper : SentinelJsonMappers.defaults();
+        this.jsonWriter = mapper::writeValueAsString;
+    }
+
+    /**
+     * Published 0.5.0 constructor retained for binary compatibility.
+     *
+     * @deprecated Use {@link #withJsonMapper(JsonMapper)}.
+     */
+    @Deprecated
     public LoggingTrainingCandidateTransport(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper != null ? objectMapper : new ObjectMapper();
+        if (objectMapper == null) {
+            JsonMapper mapper = SentinelJsonMappers.defaults();
+            this.jsonWriter = mapper::writeValueAsString;
+        } else {
+            this.jsonWriter = objectMapper::writeValueAsString;
+        }
     }
 
     @Override
@@ -27,7 +53,7 @@ public final class LoggingTrainingCandidateTransport implements TrainingCandidat
         if (hash instanceof String s) {
             payload.put("identityHash", maskHash(s));
         }
-        log.info("aisentinel.training.candidate {}", objectMapper.writeValueAsString(payload));
+        log.info("aisentinel.training.candidate {}", jsonWriter.write(payload));
     }
 
     private static String maskHash(String h) {
@@ -35,5 +61,10 @@ public final class LoggingTrainingCandidateTransport implements TrainingCandidat
             return "***";
         }
         return h.substring(0, 4) + "***" + h.substring(h.length() - 4);
+    }
+
+    @FunctionalInterface
+    private interface JsonWriter {
+        String write(Object value) throws Exception;
     }
 }

@@ -1,6 +1,7 @@
 package dev.aisentinel.autoconfigure.evaluation;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.aisentinel.autoconfigure.json.SentinelJsonMappers;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.core.contract.EvaluationResponse;
 import dev.aisentinel.core.contract.EvaluationResponseValidator;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -16,9 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class CrossLanguageContractFixtureTest {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper()
-        .findAndRegisterModules()
-        .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static final JsonMapper MAPPER = SentinelJsonMappers.evaluationContractMapper();
 
     @ParameterizedTest
     @ValueSource(strings = {

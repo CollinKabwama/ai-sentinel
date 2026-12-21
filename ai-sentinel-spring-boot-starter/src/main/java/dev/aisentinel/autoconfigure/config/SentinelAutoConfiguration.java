@@ -384,9 +384,9 @@ public class SentinelAutoConfiguration {
     }
 
     /**
-     * Jackson 2 mapper for AI-Sentinel public client and internal JSON contracts.
-     * Spring Boot 4 auto-configures Jackson 3 {@code JsonMapper} for MVC; this bean preserves
-     * the 0.5.0 {@link ObjectMapper} integration surface without changing wire contracts.
+     * Jackson 2 mapper retained so published 0.5.0 {@link dev.aisentinel.autoconfigure.evaluation.RemoteEvaluationClient} constructors
+     * and host applications that still inject {@link ObjectMapper} continue to resolve.
+     * Internal AI-Sentinel JSON processing uses Jackson 3.
      */
     @Bean
     @ConditionalOnMissingBean(ObjectMapper.class)
@@ -426,11 +426,9 @@ public class SentinelAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(TrainingCandidateTransport.class)
     public TrainingCandidateTransport loggingTrainingCandidateTransport(ObjectProvider<ObjectMapper> objectMapperProvider) {
-        ObjectMapper om = objectMapperProvider.getIfAvailable();
-        if (om == null) {
-            om = new ObjectMapper();
-        }
-        return new LoggingTrainingCandidateTransport(om);
+        // Signature retained for 0.5.0 compatibility; default export uses Jackson 3.
+        return LoggingTrainingCandidateTransport.withJsonMapper(
+            dev.aisentinel.autoconfigure.json.SentinelJsonMappers.defaults());
     }
 
     @Bean
@@ -448,8 +446,8 @@ public class SentinelAutoConfiguration {
         }
         TrainingCandidateTransport transport = trainingCandidateTransportProvider.getIfAvailable();
         if (transport == null) {
-            ObjectMapper om = new ObjectMapper();
-            transport = new LoggingTrainingCandidateTransport(om);
+            transport = LoggingTrainingCandidateTransport.withJsonMapper(
+                dev.aisentinel.autoconfigure.json.SentinelJsonMappers.defaults());
         }
         return new AsyncTrainingCandidatePublisher(props, sentinelMetrics, status, transport);
     }

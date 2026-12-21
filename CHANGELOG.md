@@ -19,7 +19,7 @@ for the published library line.
 - Retargeted japicmp from published 0.4.0 to published **0.5.0**.
 - Preserved the public `RemoteEvaluationClient` Jackson 2 `ObjectMapper` constructor for 0.5.0 binary compatibility.
 - Restored remote JSON leniency on the Boot 4 Jackson 3 mapper only for the four evaluation wire DTOs (unknown properties and omitted primitive booleans). Host application payloads keep Boot 4 defaults.
-- Public core and starter APIs compared PATCH-compatible with published 0.5.0. Scoring, features, learning, thresholds, MONITOR and ENFORCE semantics were not changed.
+- Public core API compared PATCH-compatible with published 0.5.0. The starter comparison is MINOR because of additive Jackson 3 factories and the optional in-memory identity-trust bean used when Spring Data Redis is absent. Scoring, features, learning, thresholds, MONITOR and ENFORCE semantics were not changed.
 
 ### Reliability and maintenance
 
@@ -28,6 +28,9 @@ for the published library line.
 - Restored `SentinelMetrics` bean return type and Boot 4 Micrometer auto-configuration ordering.
 - Kit and Level-1 references retain 0.5.0 bytes. Current reports use the Maven build version; verification checks that field separately before comparing frozen digests. Historical 0.3.0 detection and performance evidence trees are unchanged.
 - Generated Spring Boot configuration metadata for `ai.sentinel.*` so Boot 4 consumers receive property documentation from the starter JAR.
+- Migrated internal JSON processing to Jackson 3, including Redis trust-baseline deserialization. Jackson 2 remains only for published 0.5.0 `ObjectMapper` constructors and the compatibility mapper bean.
+- Identity trust now starts with in-memory baselines when Spring Data Redis is absent from the consumer classpath, including when distributed trust is enabled.
+- Pinned Redis test and Compose images to `redis:7.4.11-alpine` and added Redis 8.4 compatibility plus 0.5.0 stored-state readability checks.
 
 ### Build and CI
 

@@ -98,3 +98,13 @@ Review base: `f33e298`. R1–R6 follow-up covers host JSON isolation, strict API
 Begin authorized-data requirements, suitability criteria and evaluation methodology preparation during v0.6.0 without adding adapters or promising a pilot. v0.7.0 owns mapping, partner-operated local workflow and aggregate reporting. Later authorized MONITOR evaluation requires platform verification and explicit participation/authorization. Record dataset provision, collaboration, independent reproduction, operational evaluation and production adoption separately.
 
 `PILOT_EVIDENCE_REQUIRED` remains unresolved. No engineering gate alone establishes production or ENFORCE readiness.
+
+## Jackson 3 and Redis verification — 2026-12-20
+
+Work branch: `fix/0.6.0-jackson3-completion` from `a0ffd6a`. Publication remains unauthorized.
+
+- Internal JSON, including Redis trust-baseline deserialization, uses Jackson 3. Jackson 2 remains for published 0.5.0 `ObjectMapper` constructors.
+- Redis stays Spring Data Redis 4.2.1 over Lettuce 7.8.0. Production code does not create a direct Lettuce `RedisClient`.
+- Redis images: `redis:7.4.11-alpine` baseline; `redis:8.4.10-alpine` compatibility probe. Minimum major remains Redis 7.x.
+- Two clean verifies: 1523 Java tests, 0 failures/errors/skips. Redis quarantine 5, multi-client 8, stored-state 3, Redis 8 1.
+- Independent consumers A–E executed against the locally packaged starter.

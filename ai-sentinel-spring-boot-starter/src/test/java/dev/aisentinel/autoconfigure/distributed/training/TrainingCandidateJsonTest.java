@@ -1,6 +1,6 @@
 package dev.aisentinel.autoconfigure.distributed.training;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.distributed.training.TrainingCandidateRecord;
 import dev.aisentinel.distributed.training.TrainingFingerprintHashes;
 import org.junit.jupiter.api.Test;
@@ -38,7 +38,7 @@ class TrainingCandidateJsonTest {
             false
         );
         Map<String, Object> m = TrainingCandidateJson.toMap(record);
-        ObjectMapper om = new ObjectMapper();
+        JsonMapper om = JsonMapper.builder().build();
         String json = om.writeValueAsString(m);
         assertThat(json).contains("eventId");
         assertThat(json).contains("550e8400-e29b-41d4-a716-446655440000");

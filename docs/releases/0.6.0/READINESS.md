@@ -18,11 +18,11 @@ Scope: [PLAN.md](PLAN.md). Existing execution procedures: [testing](../../testin
 | Gate | Assignment | Acceptance evidence | Status |
 |---|---|---|---|
 | G01 Platform support | R1–R3 | Exact supported versions, vendor references/dates, Java 21 compatibility and Boot 3 consumer decision | PASS — Boot 4.2.1 / Framework 7.1.1 / Security 7.2.1 / Java 21 / .NET 10; Boot 3 remains on 0.5.0 |
-| G02 Clean Java builds | R3/R5 | Two clean `mvn clean verify` runs on supported JDK 21; zero failures/errors, reconciled skips/aborts | PASS — current candidate 1504 tests after Boot 4 native coverage; 0 failures/errors/skips. Earlier implementation run recorded 1493. |
+| G02 Clean Java builds | R3/R5 | Two clean `mvn clean verify` runs on supported JDK 21; zero failures/errors, reconciled skips/aborts | PASS — Final platform candidate 1527 tests (core 1086, starter 354, trainer 18, demo 4, benchmark 65); 0 failures/errors/skips. |
 | G03 .NET regression | R2/R5 | Full supported .NET 10 suite; actual counts and dependency/SDK identity | PASS — SDK 10.0.405; default suite 77 passed / 3 live skipped when unconfigured |
-| G04 Redis and Docker | R4 | Required suites execute nonzero cases; multi-client sharing, lifecycle/TTL, timeout/fallback/recovery/cleanup evidence | PASS — quarantine 5 and multi-client 8 executed, 0 skipped |
+| G04 Redis and Docker | R4 | Required suites execute nonzero cases; multi-client sharing, lifecycle/TTL, timeout/fallback/recovery/cleanup evidence | PASS — quarantine 5, multi-client 8, stored-state including recovery 4, Redis 8 probe 1 and live Kafka 1 executed, 0 skipped. Independent consumers A–E recorded. |
 | G05 Live interoperability | R2/R5 | Actual .NET client against Java candidate; binding, response semantics, authentication and timeout/failure behavior, no retries introduced | PASS — live suite 3/3, 0 skipped |
-| G06 Public API | R5 | Published libraries compared against actual released 0.5.0 artifacts; accurate classpaths; compatible result or approved migration | PASS — japicmp old archives are published 0.5.0; PATCH for core and starter |
+| G06 Public API | R5 | Published libraries compared against actual released 0.5.0 artifacts; accurate classpaths; compatible result or approved migration | PASS — japicmp old archives are published 0.5.0; core PATCH, starter MINOR (additive Jackson 3 and optional Redis-absent identity bean) |
 | G07 Behavior and wire | R1/R2/R5 | Statistical/IF, extraction, normalization, thresholds, learning/expiry, MONITOR/ENFORCE and remote-contract regressions | PASS — detection baseline MATCH; Jackson wire regression tests; no scoring/policy source changes |
 | G08 Historical evaluation | R5 | Contract checks, reference match, Level-1 reproduction and applicable comparison/BYO workflows; historical bytes unchanged | PASS — 108 contracts; detection MATCH; Level-1 PASS after packaging identity update; historical trees unchanged |
 | G09 Targeted performance | R5 | Matched workload/environment/config before-after checks; predefined tolerance and reviewer disposition; no unsupported throughput claims | PASS WITH LIMITATIONS — local JMH/deployment comparison completed; SampleTime means tail-sensitive; not an SLA |
@@ -33,7 +33,7 @@ Scope: [PLAN.md](PLAN.md). Existing execution procedures: [testing](../../testin
 
 ## API comparison caution
 
-The 0.5.0 repository compared against 0.4.0. The 0.6.0 candidate retargets `aisentinel.api.compatibility.oldVersion` to **0.5.0**. japicmp reports recorded old archives `ai-sentinel-core:0.5.0` and `ai-sentinel-spring-boot-starter:0.5.0` against new `0.6.0-SNAPSHOT` files. The PATCH label is the comparison tool's recommendation, not a claim of identical API surface. The public Jackson bean factories are additive infrastructure methods. Boot 3 applications must stay on the previous starter until migration.
+The 0.5.0 repository compared against 0.4.0. The 0.6.0 candidate retargets `aisentinel.api.compatibility.oldVersion` to **0.5.0**. japicmp reports recorded old archives `ai-sentinel-core:0.5.0` and `ai-sentinel-spring-boot-starter:0.5.0` against new `0.6.0-SNAPSHOT` files. Core is PATCH. The starter MINOR label is the comparison tool's recommendation for additive Jackson 3 factories and the optional Redis-absent identity-trust bean, not a claim of identical API surface. Boot 3 applications must stay on the previous starter until migration.
 
 ## Infrastructure and performance cautions
 
@@ -55,7 +55,7 @@ Local comparisons use matched workloads in both execution orders; repeat an adve
 
 ## Independent review and handoff
 
-Final review base: `f78dd26`. Record the exact integrated SHA, two clean builds, consumer tests and final-version rehearsal in the external acceptance package. Revalidate any subsequent release commit. Kit and Northgate corpus origins remain 0.5.0.
+Final review base: `6bea70b`. Record the exact integrated SHA, two clean builds, consumer tests and final-version rehearsal in the external acceptance package. Revalidate any subsequent release commit. Kit and Northgate corpus origins remain 0.5.0.
 
 Spring Boot 4 native completion notes: exclusive Boot 4.2.1 starter; no Boot 3 starter or dual implementation; configuration metadata packaged; independent consumers A–G executed locally. Publication is not authorized.
 

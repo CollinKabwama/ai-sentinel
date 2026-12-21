@@ -1,6 +1,6 @@
 package dev.aisentinel.trainer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.distributed.training.TrainingCandidateRecord;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +21,7 @@ class TrainingCandidateMessageParserTest {
             "a".repeat(64),
             "b".repeat(64)
         );
-        TrainingCandidateMessageParser p = new TrainingCandidateMessageParser(new ObjectMapper());
+        TrainingCandidateMessageParser p = new TrainingCandidateMessageParser(JsonMapper.builder().build());
         TrainingCandidateRecord r = p.parse(json);
         assertThat(r.tenantId()).isEqualTo("default");
         assertThat(r.compositeScore()).isEqualTo(0.8);
@@ -42,7 +42,7 @@ class TrainingCandidateMessageParserTest {
             "a".repeat(64),
             "b".repeat(64)
         );
-        TrainingCandidateMessageParser p = new TrainingCandidateMessageParser(new ObjectMapper());
+        TrainingCandidateMessageParser p = new TrainingCandidateMessageParser(JsonMapper.builder().build());
         TrainingCandidateRecord r = p.parse(json);
         assertThat(r.schemaVersion()).isEqualTo(3);
         assertThat(r.compositeScore()).isEqualTo(0.35);
@@ -53,7 +53,13 @@ class TrainingCandidateMessageParserTest {
     @Test
     void rejectsWrongSchema() {
         String json = "{\"schemaVersion\":99,\"compositeScore\":0.1}";
-        TrainingCandidateMessageParser p = new TrainingCandidateMessageParser(new ObjectMapper());
+        TrainingCandidateMessageParser p = new TrainingCandidateMessageParser(JsonMapper.builder().build());
         assertThatThrownBy(() -> p.parse(json)).isInstanceOf(Exception.class);
+    }
+
+    @Test
+    void rejectsMalformedJsonAsIoException() {
+        TrainingCandidateMessageParser p = new TrainingCandidateMessageParser(JsonMapper.builder().build());
+        assertThatThrownBy(() -> p.parse("{")).isInstanceOf(java.io.IOException.class);
     }
 }

@@ -90,7 +90,7 @@ class DistributedQuarantineValidationTest {
 
     @Container
     @SuppressWarnings("resource")
-    static final GenericContainer<?> REDIS = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
+    static final GenericContainer<?> REDIS = new GenericContainer<>(DockerImageName.parse("redis:7.4.11-alpine"))
         .withExposedPorts(6379);
 
     @DynamicPropertySource

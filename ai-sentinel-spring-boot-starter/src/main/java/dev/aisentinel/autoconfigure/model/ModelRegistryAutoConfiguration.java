@@ -31,8 +31,8 @@ public class ModelRegistryAutoConfiguration {
     public ModelRegistryReader filesystemModelRegistry(SentinelProperties props,
                                                        ObjectProvider<ObjectMapper> objectMapperProvider) {
         String root = props.getModelRegistry().getFilesystemRoot().trim();
-        ObjectMapper om = objectMapperProvider.getIfAvailable();
-        return new FilesystemModelRegistry(Path.of(root), om);
+        // Signature retained for 0.5.0 compatibility; serving nodes read artifacts with Jackson 3.
+        return new FilesystemModelRegistry(Path.of(root));
     }
 
     @Bean

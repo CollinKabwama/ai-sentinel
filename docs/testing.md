@@ -23,8 +23,8 @@ validation.
 gate: packaging and some module checks only run under `verify`.
 
 When Docker is unavailable locally, Docker-backed distributed checks are **skipped** (Testcontainers
-quarantine suite, and multi-client Redis consistency suite that starts ephemeral
-`redis:7-alpine` via the Docker CLI). Local skips are not a Redis verification result.
+quarantine suite, stored-state compatibility suite, Redis 8 probe, and multi-client Redis consistency suite that starts ephemeral
+`redis:7.4.11-alpine` via the Docker CLI). The live publisher test uses `apache/kafka:4.1.1` and exercises broker pause and recovery. The Redis 8 compatibility probe uses `redis:8.4.10-alpine`. Local skips are not a Redis verification result.
 CI sets `AISENTINEL_REQUIRE_DOCKER_TESTS=true` and fails if those suites execute zero tests
 or skip. Failures and errors are never acceptable.
 

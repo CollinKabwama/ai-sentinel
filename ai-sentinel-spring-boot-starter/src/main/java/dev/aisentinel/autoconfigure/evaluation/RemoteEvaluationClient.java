@@ -3,6 +3,7 @@ package dev.aisentinel.autoconfigure.evaluation;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
+import dev.aisentinel.autoconfigure.json.SentinelJsonMappers;
 import dev.aisentinel.core.contract.EvaluationContractException;
 import dev.aisentinel.core.contract.EvaluationFailureResponses;
 import dev.aisentinel.core.contract.EvaluationRequest;
@@ -18,6 +19,7 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -28,21 +30,64 @@ import java.util.Objects;
  * <p>
  * No automatic retries (evaluation may mutate server baseline/quarantine state).
  * Transport failures yield {@link EvaluationFailureResponses#remoteFailure(String)} — not fabricated risk.
- * Response JSON ignores unknown additive properties via an isolated reader copy so a caller-supplied
- * {@link ObjectMapper} with fail-on-unknown-properties enabled does not break forward-compatible responses.
+ * Response JSON ignores unknown additive properties via an isolated reader so a caller-supplied
+ * mapper with fail-on-unknown-properties enabled does not break forward-compatible responses.
  * The caller mapper itself is never mutated.
+ * <p>
+ * The Jackson 2 {@link ObjectMapper} constructor remains for published 0.5.0 binary compatibility.
+ * New callers should use the Jackson 3 factory.
  */
 public final class RemoteEvaluationClient {
 
     private static final Logger log = LoggerFactory.getLogger(RemoteEvaluationClient.class);
 
     private final RestClient restClient;
-    private final ObjectMapper objectMapper;
-    private final ObjectReader evaluationResponseReader;
+    private final RequestSerializer requestSerializer;
+    private final ResponseDeserializer responseDeserializer;
     private final SentinelMetrics metrics;
     private final String apiKey;
     private final String evaluationPath;
 
+    /**
+     * Jackson 3 client using the isolated AI-Sentinel evaluation contract mapper.
+     */
+    public RemoteEvaluationClient(String baseUrl,
+                                  String evaluationPath,
+                                  String apiKey,
+                                  Duration connectTimeout,
+                                  Duration readTimeout,
+                                  SentinelMetrics metrics) {
+        this(baseUrl, evaluationPath, apiKey, connectTimeout, readTimeout,
+            SentinelJsonMappers.evaluationContractMapper(), metrics);
+    }
+
+    /**
+     * Preferred Jackson 3 factory. The supplied mapper is rebuilt for contract isolation
+     * and is never mutated.
+     */
+    public static RemoteEvaluationClient withJsonMapper(String baseUrl, String evaluationPath, String apiKey,
+                                                      Duration connectTimeout, Duration readTimeout,
+                                                      JsonMapper jsonMapper, SentinelMetrics metrics) {
+        return new RemoteEvaluationClient(baseUrl, evaluationPath, apiKey, connectTimeout, readTimeout, jsonMapper, metrics);
+    }
+
+    private RemoteEvaluationClient(String baseUrl,
+                                  String evaluationPath,
+                                  String apiKey,
+                                  Duration connectTimeout,
+                                  Duration readTimeout,
+                                  JsonMapper jsonMapper,
+                                  SentinelMetrics metrics) {
+        this(baseUrl, evaluationPath, apiKey, connectTimeout, readTimeout, metrics,
+            jackson3Serializer(jsonMapper), jackson3Deserializer(jsonMapper));
+    }
+
+    /**
+     * Published 0.5.0 constructor retained for binary compatibility.
+     *
+     * @deprecated Use {@link #withJsonMapper(String, String, String, Duration, Duration, JsonMapper, SentinelMetrics)}.
+     */
+    @Deprecated
     public RemoteEvaluationClient(String baseUrl,
                                   String evaluationPath,
                                   String apiKey,
@@ -50,16 +95,24 @@ public final class RemoteEvaluationClient {
                                   Duration readTimeout,
                                   ObjectMapper objectMapper,
                                   SentinelMetrics metrics) {
+        this(baseUrl, evaluationPath, apiKey, connectTimeout, readTimeout, metrics,
+            jackson2Serializer(objectMapper), jackson2Deserializer(objectMapper));
+    }
+
+    private RemoteEvaluationClient(String baseUrl,
+                                   String evaluationPath,
+                                   String apiKey,
+                                   Duration connectTimeout,
+                                   Duration readTimeout,
+                                   SentinelMetrics metrics,
+                                   RequestSerializer requestSerializer,
+                                   ResponseDeserializer responseDeserializer) {
         Objects.requireNonNull(baseUrl, "baseUrl");
         Objects.requireNonNull(apiKey, "apiKey");
         this.apiKey = apiKey;
         this.evaluationPath = normalizePath(evaluationPath);
-        this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper");
-        // Isolated copy: do not configure/mutate the caller-provided mapper.
-        ObjectMapper responseMapper = this.objectMapper.copy();
-        responseMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        responseMapper.configure(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS, true);
-        this.evaluationResponseReader = responseMapper.readerFor(EvaluationResponse.class);
+        this.requestSerializer = requestSerializer;
+        this.responseDeserializer = responseDeserializer;
         this.metrics = metrics != null ? metrics : SentinelMetrics.NOOP;
 
         Duration connect = connectTimeout != null ? connectTimeout : Duration.ofMillis(500);
@@ -86,7 +139,7 @@ public final class RemoteEvaluationClient {
         long start = System.nanoTime();
         RemoteEvaluationOutcome outcome = RemoteEvaluationOutcome.UNEXPECTED;
         try {
-            byte[] body = objectMapper.writeValueAsBytes(request);
+            byte[] body = requestSerializer.write(request);
             String raw = restClient.post()
                 .uri(evaluationPath)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -101,7 +154,7 @@ public final class RemoteEvaluationClient {
             }
             EvaluationResponse response;
             try {
-                response = evaluationResponseReader.readValue(raw);
+                response = responseDeserializer.read(raw);
             } catch (Exception parseEx) {
                 outcome = RemoteEvaluationOutcome.MALFORMED_RESPONSE;
                 return fail(request.correlationId(), outcome);
@@ -174,5 +227,40 @@ public final class RemoteEvaluationClient {
             return "/ai-sentinel/v1/evaluation";
         }
         return path.startsWith("/") ? path : "/" + path;
+    }
+
+    private static RequestSerializer jackson3Serializer(JsonMapper jsonMapper) {
+        JsonMapper mapper = SentinelJsonMappers.evaluationContractMapper(jsonMapper);
+        return mapper::writeValueAsBytes;
+    }
+
+    private static ResponseDeserializer jackson3Deserializer(JsonMapper jsonMapper) {
+        tools.jackson.databind.ObjectReader reader = SentinelJsonMappers.evaluationContractMapper(jsonMapper)
+            .readerFor(EvaluationResponse.class);
+        return reader::readValue;
+    }
+
+    private static RequestSerializer jackson2Serializer(ObjectMapper objectMapper) {
+        ObjectMapper mapper = Objects.requireNonNull(objectMapper, "objectMapper");
+        return mapper::writeValueAsBytes;
+    }
+
+    private static ResponseDeserializer jackson2Deserializer(ObjectMapper objectMapper) {
+        ObjectMapper mapper = Objects.requireNonNull(objectMapper, "objectMapper");
+        ObjectMapper responseMapper = mapper.copy();
+        responseMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        responseMapper.configure(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS, true);
+        ObjectReader reader = responseMapper.readerFor(EvaluationResponse.class);
+        return reader::readValue;
+    }
+
+    @FunctionalInterface
+    private interface RequestSerializer {
+        byte[] write(EvaluationRequest request) throws Exception;
+    }
+
+    @FunctionalInterface
+    private interface ResponseDeserializer {
+        EvaluationResponse read(String raw) throws Exception;
     }
 }

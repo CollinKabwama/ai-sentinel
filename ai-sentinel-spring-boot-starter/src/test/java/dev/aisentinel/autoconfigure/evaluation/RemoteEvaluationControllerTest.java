@@ -2,7 +2,7 @@ package dev.aisentinel.autoconfigure.evaluation;
 
 import dev.aisentinel.autoconfigure.web.RemoteEvaluationController;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.autoconfigure.config.SentinelProperties;
 import dev.aisentinel.core.contract.EvaluationRequest;
 import dev.aisentinel.core.contract.EvaluationResponse;
@@ -44,7 +44,7 @@ class RemoteEvaluationControllerTest {
     private static final String API_KEY = "test-eval-key-12345678";
 
     private MockMvc mockMvc;
-    private ObjectMapper mapper;
+    private JsonMapper mapper;
     private AtomicInteger evaluations;
 
     @BeforeEach
@@ -67,7 +67,7 @@ class RemoteEvaluationControllerTest {
         props.getEvaluation().getServer().setEnabled(true);
         props.getEvaluation().getServer().setApiKey(API_KEY);
         props.getEvaluation().getServer().setMaxRequestBytes(262_144);
-        mapper = new ObjectMapper().findAndRegisterModules();
+        mapper = JsonMapper.builder().build();
         mockMvc = MockMvcBuilders.standaloneSetup(new RemoteEvaluationController(executor, props)).build();
     }
 

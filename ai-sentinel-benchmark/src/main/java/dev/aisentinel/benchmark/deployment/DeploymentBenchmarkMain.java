@@ -1,6 +1,6 @@
 package dev.aisentinel.benchmark.deployment;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.autoconfigure.evaluation.RemoteEvaluationClient;
 import dev.aisentinel.autoconfigure.web.RemoteEvaluationController;
 import dev.aisentinel.benchmark.EnvironmentMetadata;
@@ -27,7 +27,7 @@ public final class DeploymentBenchmarkMain {
 
     static final String API_KEY = "benchmark-remote-api-key";
 
-    private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules();
+    private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final String REMOTE_BOUNDARY =
         "Includes RemoteEvaluationClient JSON serialization, loopback HTTP transport, benchmark HTTP adapter deserialization, "
             + "RemoteEvaluationController handling, LocalEvaluationExecutor/LocalEvaluationBridge execution, "
@@ -57,7 +57,7 @@ public final class DeploymentBenchmarkMain {
         summary.put("redisDockerProvisioning", "docker-cli");
         summary.put("dotnetAvailable", isCommandAvailable("dotnet"));
         summary.put("dotnetVersion", commandOutput("dotnet", "--version"));
-        summary.put("redisRuntimeVersion", "redis:7-alpine");
+        summary.put("redisRuntimeVersion", "redis:7.4.11-alpine");
         summary.put("dockerVersion", commandOutput("docker", "version", "--format", "{{.Server.Version}}"));
 
         if (config.runRemoteNormal() || config.runDegradation() || config.runRedisNormal()) {
@@ -779,7 +779,7 @@ public final class DeploymentBenchmarkMain {
     private static RemoteEvaluationClient newClient(String baseUrl,
                                                     DeploymentBenchmarkConfig config,
                                                     BenchmarkSentinelMetrics metrics) {
-        return new RemoteEvaluationClient(
+        return RemoteEvaluationClient.withJsonMapper(
             baseUrl,
             RemoteEvaluationController.PATH,
             API_KEY,

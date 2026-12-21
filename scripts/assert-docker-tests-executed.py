@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail when required Docker/Redis suites executed zero tests or were skipped."""
+"""Fail when required Docker integration suites executed zero tests or were skipped."""
 
 from __future__ import annotations
 
@@ -10,6 +10,9 @@ from pathlib import Path
 REQUIRED = (
     "dev.aisentinel.validation.DistributedQuarantineValidationTest",
     "dev.aisentinel.validation.DistributedMultiClientStateConsistencyValidationTest",
+    "dev.aisentinel.validation.RedisStoredStateCompatibilityValidationTest",
+    "dev.aisentinel.validation.Redis8CompatibilityValidationTest",
+    "dev.aisentinel.validation.KafkaPublisherValidationTest",
 )
 
 
@@ -36,6 +39,10 @@ def main() -> int:
         )
         if tests <= 0:
             failures.append(f"{classname}: executed zero tests")
+        if classname.endswith(".RedisStoredStateCompatibilityValidationTest") and not any(
+            case.get("name") == "sameStoreResumesSharedWritesAfterRedisPause" for case in root.iter("testcase")
+        ):
+            failures.append(f"{classname}: missing same-instance recovery test")
         if skipped:
             failures.append(f"{classname}: skipped={skipped}")
         if failures_n or errors:
