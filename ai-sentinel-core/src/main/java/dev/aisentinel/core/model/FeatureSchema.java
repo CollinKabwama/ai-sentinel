@@ -33,13 +33,13 @@ public final class FeatureSchema {
             "endpointEntropy",
             FeatureValueType.DECIMAL,
             "nats",
-            "Natural-log entropy over recent endpoints for the identity"
+            "Natural-log entropy over the identity's cumulative hashed endpoint histogram"
         ),
         new FeatureDefinition(
             "endpointConcentration",
             FeatureValueType.DECIMAL,
             "ratio",
-            "Maximum endpoint share in the recent per-identity endpoint histogram"
+            "Maximum endpoint share in the identity's cumulative hashed endpoint histogram"
         ),
         new FeatureDefinition(
             "tokenAgeSeconds",

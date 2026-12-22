@@ -2,7 +2,7 @@ package dev.aisentinel.autoconfigure.evaluation;
 
 import dev.aisentinel.autoconfigure.web.RemoteEvaluationController;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.sun.net.httpserver.HttpServer;
 import dev.aisentinel.core.contract.EvaluationRequest;
 import dev.aisentinel.core.contract.EvaluationResponse;
@@ -45,12 +45,12 @@ class RemoteEvaluationConcurrencyTest {
 
     private HttpServer server;
     private int port;
-    private ObjectMapper mapper;
+    private JsonMapper mapper;
     private LocalEvaluationExecutor local;
 
     @BeforeEach
     void setUp() throws Exception {
-        mapper = new ObjectMapper().findAndRegisterModules();
+        mapper = JsonMapper.builder().build();
         AnomalyScorer scorer = new AnomalyScorer() {
             @Override
             public double score(RequestFeatures features) {
@@ -94,7 +94,7 @@ class RemoteEvaluationConcurrencyTest {
 
     @Test
     void concurrentClientsKeepCorrelationIsolation() throws Exception {
-        RemoteEvaluationClient client = new RemoteEvaluationClient(
+        RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
             "http://127.0.0.1:" + port,
             RemoteEvaluationController.PATH,
             API_KEY,

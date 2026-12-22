@@ -56,7 +56,9 @@ import dev.aisentinel.autoconfigure.pilot.PilotEvidenceConfiguration;
 import dev.aisentinel.autoconfigure.web.SentinelFilter;
 import dev.aisentinel.core.pilot.NoopPilotObservationRecorder;
 import dev.aisentinel.core.pilot.PilotObservationRecorder;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import dev.aisentinel.distributed.training.NoopTrainingCandidatePublisher;
 import dev.aisentinel.distributed.training.TrainingCandidatePublisher;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -87,7 +89,11 @@ import java.util.Set;
  * Model registry refresh is registered separately in {@link dev.aisentinel.autoconfigure.model.ModelRegistryAutoConfiguration}.
  */
 @Slf4j
-@AutoConfiguration
+@AutoConfiguration(afterName = {
+    "org.springframework.boot.micrometer.metrics.autoconfigure.MetricsAutoConfiguration",
+    "org.springframework.boot.micrometer.metrics.autoconfigure.CompositeMeterRegistryAutoConfiguration",
+    "org.springframework.boot.micrometer.metrics.autoconfigure.export.simple.SimpleMetricsExportAutoConfiguration"
+})
 @ConditionalOnWebApplication
 @ConditionalOnProperty(name = "ai.sentinel.enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(SentinelProperties.class)
@@ -377,14 +383,52 @@ public class SentinelAutoConfiguration {
         return new TrainingPublishStatus();
     }
 
+    /**
+     * Jackson 2 mapper retained so published 0.5.0 {@link dev.aisentinel.autoconfigure.evaluation.RemoteEvaluationClient} constructors
+     * and host applications that still inject {@link ObjectMapper} continue to resolve.
+     * Internal AI-Sentinel JSON processing uses Jackson 3.
+     */
+    @Bean
+    @ConditionalOnMissingBean(ObjectMapper.class)
+    public ObjectMapper aiSentinelObjectMapper() {
+        return new ObjectMapper()
+            .findAndRegisterModules()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    }
+
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    private interface WireDefaults {
+        @com.fasterxml.jackson.annotation.JsonSetter(nulls = com.fasterxml.jackson.annotation.Nulls.AS_EMPTY)
+        boolean sessionPresent();
+
+        @com.fasterxml.jackson.annotation.JsonSetter(nulls = com.fasterxml.jackson.annotation.Nulls.AS_EMPTY)
+        boolean sessionNew();
+
+        @com.fasterxml.jackson.annotation.JsonSetter(nulls = com.fasterxml.jackson.annotation.Nulls.AS_EMPTY)
+        boolean startupGraceActive();
+
+        @com.fasterxml.jackson.annotation.JsonSetter(nulls = com.fasterxml.jackson.annotation.Nulls.AS_EMPTY)
+        boolean proceed();
+
+        @com.fasterxml.jackson.annotation.JsonSetter(nulls = com.fasterxml.jackson.annotation.Nulls.AS_EMPTY)
+        boolean humanReviewRecommended();
+    }
+
+    @Bean
+    public JsonMapperBuilderCustomizer aiSentinelJackson3ContractCustomizer() {
+        return builder -> builder
+            .addMixIn(dev.aisentinel.core.contract.EvaluationRequest.class, WireDefaults.class)
+            .addMixIn(dev.aisentinel.core.contract.EvaluationResponse.class, WireDefaults.class)
+            .addMixIn(dev.aisentinel.core.contract.ContractRiskFactor.class, WireDefaults.class)
+            .addMixIn(dev.aisentinel.core.contract.ContractSecurityAdvice.class, WireDefaults.class);
+    }
+
     @Bean
     @ConditionalOnMissingBean(TrainingCandidateTransport.class)
     public TrainingCandidateTransport loggingTrainingCandidateTransport(ObjectProvider<ObjectMapper> objectMapperProvider) {
-        ObjectMapper om = objectMapperProvider.getIfAvailable();
-        if (om == null) {
-            om = new ObjectMapper();
-        }
-        return new LoggingTrainingCandidateTransport(om);
+        // Signature retained for 0.5.0 compatibility; default export uses Jackson 3.
+        return LoggingTrainingCandidateTransport.withJsonMapper(
+            dev.aisentinel.autoconfigure.json.SentinelJsonMappers.defaults());
     }
 
     @Bean
@@ -402,8 +446,8 @@ public class SentinelAutoConfiguration {
         }
         TrainingCandidateTransport transport = trainingCandidateTransportProvider.getIfAvailable();
         if (transport == null) {
-            ObjectMapper om = new ObjectMapper();
-            transport = new LoggingTrainingCandidateTransport(om);
+            transport = LoggingTrainingCandidateTransport.withJsonMapper(
+                dev.aisentinel.autoconfigure.json.SentinelJsonMappers.defaults());
         }
         return new AsyncTrainingCandidatePublisher(props, sentinelMetrics, status, transport);
     }

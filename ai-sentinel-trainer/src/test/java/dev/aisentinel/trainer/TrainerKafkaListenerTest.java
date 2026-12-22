@@ -1,6 +1,6 @@
 package dev.aisentinel.trainer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +12,7 @@ class TrainerKafkaListenerTest {
         String lastMessage;
 
         CapturingOrchestrator() {
-            super(new TrainerProperties(), new ObjectMapper(), new TrainerMetrics(new SimpleMeterRegistry()));
+            super(new TrainerProperties(), JsonMapper.builder().build(), new TrainerMetrics(new SimpleMeterRegistry()));
         }
 
         @Override

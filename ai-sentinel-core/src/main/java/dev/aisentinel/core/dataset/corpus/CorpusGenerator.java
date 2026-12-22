@@ -53,6 +53,12 @@ public final class CorpusGenerator {
         String generatorBuildId,
         Path outputDirectory
     ) throws IOException {
+        return generate(scenarioJson, seed, generatorBuildId, outputDirectory,
+            dev.aisentinel.core.pilot.PilotSoftwareVersion.resolve());
+    }
+
+    static GeneratedCorpus generate(String scenarioJson, String seed, String generatorBuildId,
+                                    Path outputDirectory, String packagingVersion) throws IOException {
         Objects.requireNonNull(outputDirectory, "outputDirectory");
         if (seed == null || seed.isBlank()) {
             throw new CorpusGeneratorException("seed is required");
@@ -78,7 +84,8 @@ public final class CorpusGenerator {
             scenarioJson,
             seed,
             generatorBuildId,
-            compiled
+            compiled,
+            packagingVersion
         );
         CorpusArtifactWriter.verifyIntegrity(generated);
         return generated;

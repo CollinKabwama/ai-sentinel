@@ -17,6 +17,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Wires local/remote {@link EvaluationExecutor} and optional authenticated evaluation endpoint.
@@ -38,9 +39,26 @@ public class EvaluationAutoConfiguration {
             pipeline.identityContextResolver());
     }
 
-    @Bean
+    @Bean("remoteEvaluationClient")
     @ConditionalOnMissingBean
     @ConditionalOnRemoteExecutorMode
+    public RemoteEvaluationClient jackson3RemoteEvaluationClient(SentinelProperties props,
+                                                         JsonMapper jsonMapper,
+                                                         ObjectProvider<SentinelMetrics> metricsProvider) {
+        SentinelMetrics metrics = metricsProvider.getIfAvailable();
+        if (metrics == null) {
+            metrics = SentinelMetrics.NOOP;
+        }
+        return buildJackson3Client(props, jsonMapper, metrics);
+    }
+
+    /**
+     * Published 0.5.0 auto-configuration method retained for binary compatibility.
+     * Spring Boot 4 applications use {@link #jackson3RemoteEvaluationClient(SentinelProperties, JsonMapper, ObjectProvider)}.
+     *
+     * @deprecated Use the Jackson 3 auto-configuration path.
+     */
+    @Deprecated
     public RemoteEvaluationClient remoteEvaluationClient(SentinelProperties props,
                                                          ObjectMapper objectMapper,
                                                          ObjectProvider<SentinelMetrics> metricsProvider) {
@@ -48,7 +66,7 @@ public class EvaluationAutoConfiguration {
         if (metrics == null) {
             metrics = SentinelMetrics.NOOP;
         }
-        return buildClient(props, objectMapper, metrics);
+        return buildJackson2Client(props, objectMapper, metrics);
     }
 
     /**
@@ -102,9 +120,23 @@ public class EvaluationAutoConfiguration {
             new LocalEvaluationExecutor(localEvaluationBridge), props);
     }
 
-    private static RemoteEvaluationClient buildClient(SentinelProperties props,
-                                                      ObjectMapper objectMapper,
-                                                      SentinelMetrics metrics) {
+    private static RemoteEvaluationClient buildJackson3Client(SentinelProperties props,
+                                                              JsonMapper jsonMapper,
+                                                              SentinelMetrics metrics) {
+        SentinelProperties.Evaluation.Client client = props.getEvaluation().getClient();
+        return RemoteEvaluationClient.withJsonMapper(
+            client.getBaseUrl(),
+            client.getPath(),
+            client.getApiKey(),
+            client.getConnectTimeout(),
+            client.getReadTimeout(),
+            jsonMapper,
+            metrics);
+    }
+
+    private static RemoteEvaluationClient buildJackson2Client(SentinelProperties props,
+                                                              ObjectMapper objectMapper,
+                                                              SentinelMetrics metrics) {
         SentinelProperties.Evaluation.Client client = props.getEvaluation().getClient();
         return new RemoteEvaluationClient(
             client.getBaseUrl(),

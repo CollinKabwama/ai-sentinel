@@ -23,7 +23,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
  */
 @AutoConfiguration(
     before = SentinelAutoConfiguration.class,
-    after = org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration.class
+    after = org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration.class
 )
 @ConditionalOnClass(StringRedisTemplate.class)
 @ConditionalOnBean(StringRedisTemplate.class)

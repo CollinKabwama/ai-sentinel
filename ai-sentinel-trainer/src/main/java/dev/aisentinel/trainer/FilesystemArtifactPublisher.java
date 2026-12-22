@@ -1,6 +1,6 @@
 package dev.aisentinel.trainer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.distributed.training.TrainingFingerprintHashes;
 import dev.aisentinel.model.ModelArtifactMetadata;
 
@@ -17,10 +17,10 @@ import java.util.Map;
  */
 public final class FilesystemArtifactPublisher {
 
-    private final ObjectMapper mapper;
+    private final JsonMapper mapper;
 
-    public FilesystemArtifactPublisher(ObjectMapper mapper) {
-        this.mapper = mapper != null ? mapper : new ObjectMapper();
+    public FilesystemArtifactPublisher(JsonMapper mapper) {
+        this.mapper = mapper != null ? mapper : TrainerJsonMapper.create();
     }
 
     public void publish(String tenantId, ModelArtifactMetadata metadata, byte[] payload, Path registryRoot) throws IOException {

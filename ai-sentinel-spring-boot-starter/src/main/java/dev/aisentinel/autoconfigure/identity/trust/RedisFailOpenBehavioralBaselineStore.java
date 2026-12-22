@@ -1,8 +1,6 @@
 package dev.aisentinel.autoconfigure.identity.trust;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.aisentinel.autoconfigure.json.SentinelJsonMappers;
 import dev.aisentinel.autoconfigure.config.SentinelProperties;
 import dev.aisentinel.core.identity.trust.BehavioralBaselineEntry;
 import dev.aisentinel.core.identity.trust.BehavioralBaselineStore;
@@ -12,6 +10,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -24,6 +24,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -98,8 +99,9 @@ public final class RedisFailOpenBehavioralBaselineStore implements BehavioralBas
     private final long ttlMs;
     private final long commandTimeoutMs;
     private final SentinelMetrics metrics;
-    private final ObjectMapper json = new ObjectMapper().setSerializationInclusion(JsonInclude.Include.NON_NULL);
+    private final JsonMapper json = SentinelJsonMappers.nonNull();
     private final ExecutorService redisCommandExecutor;
+    private final Semaphore outstandingCommands = new Semaphore(256);
 
     /**
      * Per-thread SHA-256 for Redis key encoding. {@link MessageDigest} is not thread-safe; reuse avoids
@@ -165,6 +167,9 @@ public final class RedisFailOpenBehavioralBaselineStore implements BehavioralBas
                                          long nowMillis) throws Exception {
         String ep = endpoint != null ? endpoint : "";
         List<String> keys = List.of(rkey);
+        if (!outstandingCommands.tryAcquire()) {
+            throw new RejectedExecutionException("Redis trust command limit reached");
+        }
         CompletableFuture<String> fut;
         try {
             fut = CompletableFuture.supplyAsync(
@@ -177,9 +182,11 @@ public final class RedisFailOpenBehavioralBaselineStore implements BehavioralBas
                     String.valueOf(headerFingerprintHash),
                     String.valueOf(ipBucket)),
                 redisCommandExecutor);
-        } catch (RejectedExecutionException ex) {
+        } catch (RuntimeException ex) {
+            outstandingCommands.release();
             throw ex;
         }
+        fut.whenComplete((result, failure) -> outstandingCommands.release());
         try {
             return fut.get(commandTimeoutMs, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
@@ -222,7 +229,7 @@ public final class RedisFailOpenBehavioralBaselineStore implements BehavioralBas
         return prefix + HexFormat.of().formatHex(digest);
     }
 
-    private BehavioralBaselineEntry fromJson(String raw) throws JsonProcessingException {
+    private BehavioralBaselineEntry fromJson(String raw) throws JacksonException {
         Payload p = json.readValue(raw, Payload.class);
         BehavioralBaselineEntry e = new BehavioralBaselineEntry();
         e.lastSeenMs = p.lastSeenMs;

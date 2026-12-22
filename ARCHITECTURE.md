@@ -172,8 +172,8 @@ RequestFeatures extract(HttpRequestView request, String identityHash, RequestCon
 | Field | Role |
 |-------|------|
 | `requestsPerWindow` | Rolling request count within `BaselineStore` TTL (10s buckets; default window 5m). Primary volume / flood signal. Name is historical — value is a count, not a normalized rate. The production extractor advances this approximately `1, 2, 3, …` under repeated requests in the same window, so characterization of an abrupt `10 → 100` step uses controlled `RequestFeatures` fixtures (test fidelity: controlled features → scorer/policy), not full extractor E2E. |
-| `endpointEntropy` | Shannon entropy over recent endpoints (diversity only). Low entropy ≠ flood. |
-| `endpointConcentration` | Max endpoint share in the same histogram. Useful for diverse→mono shifts; invariant under established mono-endpoint traffic (including floods). |
+| `endpointEntropy` | Shannon entropy over the identity's cumulative hashed endpoint histogram (diversity only). The histogram is not a recency window; idle identity entries may later be evicted. Low entropy ≠ flood. |
+| `endpointConcentration` | Max endpoint share in the same cumulative hashed histogram. Useful for diverse→mono shifts; invariant under established mono-endpoint traffic (including floods). |
 | `tokenAgeSeconds` | Age from `Authorization` + `X-Token-Issued-At` (epoch seconds). Missing/invalid → `-1`. Future issued-at within tolerated clock skew (≤300s) → clamped to `0` (not conflated with missing); beyond that → treated as `-1`, not silently `0` (an unbounded clamp let a spoofed header neutralize this feature against near-zero-token-age baselines). |
 | `parameterCount` | **Query/form** `getParameterMap().size()` only — not JSON body field count (JSON APIs often yield `0`) |
 | `payloadSizeBytes` | Body size |
@@ -362,7 +362,7 @@ Dedicated distributed meters (`aisentinel.distributed.*`, `aisentinel.identity.t
 
 - **ai-sentinel-core:** SLF4J, Micrometer Core, Lombok (provided), JUnit/Mockito/AssertJ/ArchUnit (test). No servlet API and no Spring on the compile or runtime classpath.
 - **ai-sentinel-spring-boot-starter:** Spring Boot Web, Actuator, Security (optional integration), Micrometer; depends on **ai-sentinel-core** only (not on the trainer).
-- **ai-sentinel-trainer:** **ai-sentinel-core**, Spring Boot starter (`spring-boot-starter`), JSON (`spring-boot-starter-json`), Kafka (`spring-kafka`), Actuator, optional Micrometer Prometheus at runtime; Lombok (provided); test stack JUnit 5 / AssertJ / `spring-boot-starter-test`. Standalone deployable; **not** a transitive dependency of applications that only use the starter library.
+- **ai-sentinel-trainer:** **ai-sentinel-core**, Spring Boot starter (`spring-boot-starter`), JSON (`spring-boot-starter-jackson` plus Jackson 2 `jackson-databind` for existing trainer parsers), Kafka (`spring-kafka`), Actuator, optional Micrometer Prometheus at runtime; Lombok (provided); test stack JUnit / AssertJ / `spring-boot-starter-test`. Standalone deployable; **not** a transitive dependency of applications that only use the starter library.
 
 ---
 
@@ -374,7 +374,7 @@ Canonical release-gate command and characterization inventory: [`docs/testing.md
 - **Offline evaluation** — deterministic replay, alignment, metrics, temporal evaluation, evidence, and complete-run hardening under `dev.aisentinel.core.replay` / `dev.aisentinel.core.evaluation` (including `DetectionEvaluationRunner`), plus the Official Detection Reference Baseline under [`evaluation/DETECTION_REFERENCE_BASELINE.md`](evaluation/DETECTION_REFERENCE_BASELINE.md). Framework/baseline readiness is not detector-quality acceptance or production efficacy. See [`evaluation/DETECTION_EVALUATION.md`](evaluation/DETECTION_EVALUATION.md).
 - **Architecture tests** — `CoreIndependenceArchTest` (no Spring/servlet/`reactor.*` in core); starter `StarterServletBoundaryArchTest` (servlet types only under `autoconfigure.web`).
 - **Spring slice tests** — `ai-sentinel-spring-boot-starter`: auto-configuration, actuator JSON shape, filter/proxy integration, model registry beans (`dev.aisentinel.autoconfigure.model.*`).
-- **Distributed / Redis** — `dev.aisentinel.validation.*` and related tests: Testcontainers Redis and/or ephemeral Docker CLI `redis:7-alpine` (skipped when Docker cannot start Redis). These suites prove **single-JVM** coordination through Redis (often with a second Lettuce client as a stand-in peer), including same-version multi-client write/read consistency for quarantine, identity trust baselines, and cluster throttle counters. They are **not** a multi-process / multi-host / mixed-version / rolling-deploy proof — see [`docs/deployment.md`](docs/deployment.md) distributed notes.
+- **Distributed / Redis** — `dev.aisentinel.validation.*` and related tests: Testcontainers Redis and/or ephemeral Docker CLI `redis:7.4.11-alpine` (skipped when Docker cannot start Redis). These suites prove **single-JVM** coordination through Redis (often with a second Lettuce client as a stand-in peer), including same-version multi-client write/read consistency for quarantine, identity trust baselines, and cluster throttle counters. They are **not** a multi-process / multi-host / mixed-version / rolling-deploy proof — see [`docs/deployment.md`](docs/deployment.md) distributed notes.
 - **Trainer** — `ai-sentinel-trainer` unit tests (orchestrator, buffer, message parser).
 - **Demo** — `DemoIntegrationTest` smoke test with embedded server. Isolation Forest under live demo traffic remains thinner than unit/registry tests (model load, refresh, inference modes are covered in core/starter unit tests).
 

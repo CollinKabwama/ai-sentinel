@@ -1,6 +1,6 @@
 package dev.aisentinel.autoconfigure.evaluation;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.sun.net.httpserver.HttpServer;
 import dev.aisentinel.autoconfigure.web.RemoteEvaluationController;
 import dev.aisentinel.core.contract.EvaluationRequest;
@@ -37,7 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RemoteEvaluationResilienceTest {
 
     private static final String API_KEY = "char-remote-key";
-    private static final ObjectMapper MAPPER = new ObjectMapper().findAndRegisterModules();
+    private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
     @Test
     void successfulEvaluationDoesNotAutomaticallyRetry() throws Exception {
@@ -90,7 +90,7 @@ class RemoteEvaluationResilienceTest {
             server.start();
             try {
                 List<String> outcomes = Collections.synchronizedList(new ArrayList<>());
-                RemoteEvaluationClient client = new RemoteEvaluationClient(
+                RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
                     "http://127.0.0.1:" + server.getAddress().getPort(),
                     RemoteEvaluationController.PATH,
                     API_KEY,
@@ -113,7 +113,7 @@ class RemoteEvaluationResilienceTest {
     void remoteEvaluatorRecoversAfterTemporaryOutage() throws Exception {
         // Connection refused against an unreachable endpoint (fail-open only; separate client).
         List<String> outcomes = Collections.synchronizedList(new ArrayList<>());
-        RemoteEvaluationClient down = new RemoteEvaluationClient(
+        RemoteEvaluationClient down = RemoteEvaluationClient.withJsonMapper(
             "http://127.0.0.1:1",
             RemoteEvaluationController.PATH,
             API_KEY,
@@ -249,7 +249,7 @@ class RemoteEvaluationResilienceTest {
     void concurrentUnavailableServerCallsFailOpenAndRemainBounded() throws Exception {
         int concurrency = 100;
         List<String> outcomes = Collections.synchronizedList(new ArrayList<>());
-        RemoteEvaluationClient client = new RemoteEvaluationClient(
+        RemoteEvaluationClient client = RemoteEvaluationClient.withJsonMapper(
             "http://127.0.0.1:1",
             RemoteEvaluationController.PATH,
             API_KEY,
@@ -296,7 +296,7 @@ class RemoteEvaluationResilienceTest {
     }
 
     private static RemoteEvaluationClient client(int port, Duration connect, Duration read) {
-        return new RemoteEvaluationClient(
+        return RemoteEvaluationClient.withJsonMapper(
             "http://127.0.0.1:" + port,
             RemoteEvaluationController.PATH,
             API_KEY,

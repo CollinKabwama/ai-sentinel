@@ -28,18 +28,15 @@ public class KafkaTrainingTransportAutoConfiguration {
         KafkaTemplate<String, String> kafkaTemplate,
         SentinelProperties props,
         ObjectProvider<ObjectMapper> objectMapperProvider) {
-        ObjectMapper om = objectMapperProvider.getIfAvailable();
-        if (om == null) {
-            om = new ObjectMapper();
-        }
+        // Signature retained for 0.5.0 compatibility; Kafka payloads are written with Jackson 3.
         var d = props.getDistributed();
         long ms = d.getTrainingPublishTimeout() != null
             ? Math.max(1L, d.getTrainingPublishTimeout().toMillis())
             : 2000L;
-        return new KafkaTrainingCandidateTransport(
+        return KafkaTrainingCandidateTransport.withJsonMapper(
             kafkaTemplate,
             d.getTrainingCandidatesTopic(),
-            om,
+            dev.aisentinel.autoconfigure.json.SentinelJsonMappers.defaults(),
             KafkaTrainingCandidateTransport.clampSendTimeoutMillis(ms));
     }
 }

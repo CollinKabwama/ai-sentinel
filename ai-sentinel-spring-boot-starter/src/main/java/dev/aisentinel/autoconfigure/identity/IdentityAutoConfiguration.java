@@ -16,8 +16,10 @@ import dev.aisentinel.core.identity.spi.NoopTrustEvaluator;
 import dev.aisentinel.core.identity.spi.SessionInspector;
 import dev.aisentinel.core.identity.spi.TrustEvaluator;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -30,7 +32,10 @@ import lombok.extern.slf4j.Slf4j;
  * Identity resolution and hooks: conditional beans for {@link dev.aisentinel.core.model.RequestContext} population.
  * When {@code ai.sentinel.identity.enabled=false} (default), no-op implementations preserve existing API security behavior.
  */
-@AutoConfiguration(before = SentinelAutoConfiguration.class)
+@AutoConfiguration(
+    before = SentinelAutoConfiguration.class,
+    afterName = "org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration"
+)
 @ConditionalOnWebApplication
 @ConditionalOnProperty(name = "ai.sentinel.enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(SentinelProperties.class)
@@ -68,9 +73,11 @@ public class IdentityAutoConfiguration {
 
     /**
      * Behavioral baselines (in-memory, or Redis-backed with fail-open when identity trust distributed mode is enabled
-     * and {@link StringRedisTemplate} exists).
+     * and {@link StringRedisTemplate} exists). The Redis-typed signature is retained for 0.5.0 binary compatibility
+     * and is registered only when Spring Data Redis is on the consumer classpath.
      */
     @Bean
+    @ConditionalOnClass(name = "org.springframework.data.redis.core.StringRedisTemplate")
     @ConditionalOnMissingBean(BehavioralBaselineStore.class)
     @ConditionalOnExpression("'${ai.sentinel.identity.enabled:false}'.equals('true') "
         + "&& '${ai.sentinel.identity.trust.trust-evaluation-enabled:true}'.equals('true')")
@@ -94,6 +101,25 @@ public class IdentityAutoConfiguration {
             metrics = SentinelMetrics.NOOP;
         }
         return new RedisFailOpenBehavioralBaselineStore(tpl, memory, sentinelProperties, metrics);
+    }
+
+    /**
+     * In-memory trust baselines when Spring Data Redis is absent. Keeps identity trust usable for
+     * consumers that do not add {@code spring-boot-starter-data-redis}.
+     */
+    @Bean
+    @ConditionalOnMissingClass("org.springframework.data.redis.core.StringRedisTemplate")
+    @ConditionalOnMissingBean(BehavioralBaselineStore.class)
+    @ConditionalOnExpression("'${ai.sentinel.identity.enabled:false}'.equals('true') "
+        + "&& '${ai.sentinel.identity.trust.trust-evaluation-enabled:true}'.equals('true')")
+    public BehavioralBaselineStore aisentinelInMemoryBehavioralBaselineStore(SentinelProperties sentinelProperties) {
+        SentinelProperties.Trust t = sentinelProperties.getIdentity().getTrust();
+        if (t.getDistributed().isEnabled()) {
+            log.warn(
+                "ai.sentinel.identity.trust.distributed.enabled=true but Spring Data Redis is not on the classpath; "
+                    + "using in-memory behavioral baselines only (no cross-instance continuity).");
+        }
+        return new IdentityBehavioralBaselineStore(t.getBaselineTtl(), t.getBaselineMaxKeys());
     }
 
     /**

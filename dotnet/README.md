@@ -36,12 +36,13 @@ Authoritative AI-Sentinel engine
 
 ## Prerequisites
 
-- .NET SDK 8.0 (LTS)
+- .NET SDK 10.0 (LTS). This repository pins `10.0.405` in [`global.json`](global.json).
 - A Java AI-Sentinel host with remote evaluation enabled (`ai.sentinel.evaluation.server.enabled=true`)
 
 ## Version compatibility
 
-- Java host: **0.3.0** or later (**0.5.0** preferred).
+- Java host: **0.3.0** or later (**0.5.0** published; **0.6.0-SNAPSHOT** candidate preferred when building from this checkout). The remote JSON contract is unchanged.
+- Target framework: `net10.0`. The .NET 8 reference implementation remains the published 0.5.0 client.
 - The client rejects responses with an unsupported `contractVersion` and ignores unknown additive fields. Contract notes: [`../docs/migration.md`](../docs/migration.md).
 
 ## Build and test
@@ -61,7 +62,7 @@ export AI_SENTINEL_E2E_API_KEY=your-test-key
 dotnet test --filter "FullyQualifiedName~LiveCrossRuntimeE2ETests"
 ```
 
-The Java host must have `ai.sentinel.evaluation.server.enabled=true` and a matching API key. When the environment variables are unset, the live E2E test exits without failure (opt-in).
+The Java host must have `ai.sentinel.evaluation.server.enabled=true` and a matching API key. When the environment variables are unset, live tests skip. A skipped live suite is not interoperability evidence; CI starts a local Java demo and fails if live tests skip.
 
 ## Installation
 

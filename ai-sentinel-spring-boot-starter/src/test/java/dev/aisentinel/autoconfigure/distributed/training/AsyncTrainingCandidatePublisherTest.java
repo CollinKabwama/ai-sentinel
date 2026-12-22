@@ -211,6 +211,26 @@ class AsyncTrainingCandidatePublisherTest {
         assertThat(status.getLastErrorSummary()).startsWith("serialize_failed:");
     }
 
+    @Test
+    void jackson3SerializationFailureRecordsSerializeFailedKind() throws Exception {
+        SentinelProperties props = props(true, 1.0, 8, 0.0, false, 0.7);
+        TrainingPublishStatus status = new TrainingPublishStatus();
+        AtomicLong ser = new AtomicLong();
+        SentinelMetrics metrics = new SentinelMetrics() {
+            @Override
+            public void recordTrainingCandidatePublishFailureSerialization() {
+                ser.incrementAndGet();
+            }
+        };
+        publisher = new AsyncTrainingCandidatePublisher(props, metrics, status, r -> {
+            tools.jackson.databind.json.JsonMapper.builder().build().readValue("{", java.util.Map.class);
+        });
+        publisher.publish(request(0.9, null, null));
+        Thread.sleep(200);
+        assertThat(ser.get()).isEqualTo(1);
+        assertThat(status.getLastErrorSummary()).startsWith("serialize_failed:");
+    }
+
     private static TrainingCandidatePublishRequest request(double composite, Double stat, Double ifs) {
         RequestFeatures f = RequestFeatures.builder()
             .identityHash("id").endpoint("/e").timestampMillis(1L)

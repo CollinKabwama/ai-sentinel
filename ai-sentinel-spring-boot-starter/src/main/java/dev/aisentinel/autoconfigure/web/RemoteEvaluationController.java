@@ -71,7 +71,7 @@ public class RemoteEvaluationController {
         int maxBytes = server.getMaxRequestBytes();
         int contentLength = httpRequest.getContentLength();
         if (contentLength > maxBytes) {
-            return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).build();
+            return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).build();
         }
 
         if (request == null) {

@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 
 final class RedisContainerSupport implements AutoCloseable {
 
-    private static final String IMAGE = "redis:7-alpine";
+    private static final String IMAGE = "redis:7.4.11-alpine";
 
     private String containerId;
     private int hostPort;

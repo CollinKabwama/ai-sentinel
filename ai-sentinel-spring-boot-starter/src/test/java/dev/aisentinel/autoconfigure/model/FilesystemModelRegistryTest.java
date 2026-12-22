@@ -1,6 +1,6 @@
 package dev.aisentinel.autoconfigure.model;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.distributed.training.TrainingFingerprintHashes;
 import dev.aisentinel.model.ModelArtifactMetadata;
 import org.junit.jupiter.api.Test;
@@ -35,7 +35,7 @@ class FilesystemModelRegistryTest {
         );
         Path artifacts = root.resolve(tenant).resolve("artifacts");
         Files.createDirectories(artifacts);
-        ObjectMapper om = new ObjectMapper();
+        JsonMapper om = JsonMapper.builder().build();
         Map<String, Object> metaMap = new LinkedHashMap<>();
         metaMap.put("tenantId", meta.tenantId());
         metaMap.put("modelVersion", meta.modelVersion());
@@ -53,8 +53,17 @@ class FilesystemModelRegistryTest {
         Map<String, String> active = Map.of("modelVersion", "v-test");
         om.writeValue(root.resolve(tenant).resolve("active.json").toFile(), active);
 
-        FilesystemModelRegistry reg = new FilesystemModelRegistry(root, om);
+        FilesystemModelRegistry reg = FilesystemModelRegistry.withJsonMapper(root, om);
         assertThat(reg.resolveActiveMetadata(tenant)).isPresent();
         assertThat(reg.fetchPayload(tenant, "v-test")).contains(payload);
+    }
+
+    @Test
+    void malformedActiveJsonFailsSoft(@TempDir Path root) throws Exception {
+        Path tenant = root.resolve("default");
+        Files.createDirectories(tenant);
+        Files.writeString(tenant.resolve("active.json"), "{");
+        FilesystemModelRegistry reg = new FilesystemModelRegistry(root);
+        assertThat(reg.resolveActiveMetadata("default")).isEmpty();
     }
 }

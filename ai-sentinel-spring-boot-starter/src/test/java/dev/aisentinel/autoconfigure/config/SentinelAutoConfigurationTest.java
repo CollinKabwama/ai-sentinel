@@ -1,6 +1,6 @@
 package dev.aisentinel.autoconfigure.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.aisentinel.autoconfigure.identity.IdentityAutoConfiguration;
 import dev.aisentinel.autoconfigure.identity.ServletIdentityContextResolver;
 import dev.aisentinel.autoconfigure.identity.trust.RedisFailOpenBehavioralBaselineStore;
@@ -48,6 +48,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -204,6 +205,24 @@ class SentinelAutoConfigurationTest {
             .run(context -> {
                 assertThat(context.getBean(BehavioralBaselineStore.class)).isInstanceOf(IdentityBehavioralBaselineStore.class);
                 assertThat(output.getAll()).contains("StringRedisTemplate");
+            });
+    }
+
+    @Test
+    void identityTrustStartsInMemoryWhenRedisClassesAreAbsent(CapturedOutput output) {
+        contextRunner
+            .withClassLoader(new FilteredClassLoader("org.springframework.data.redis", "io.lettuce"))
+            .withPropertyValues(
+                "ai.sentinel.enabled=true",
+                "ai.sentinel.identity.enabled=true",
+                "ai.sentinel.identity.trust.distributed.enabled=true")
+            .run(context -> {
+                assertThat(context).hasNotFailed();
+                assertThat(context.getBean(BehavioralBaselineStore.class))
+                    .isInstanceOf(IdentityBehavioralBaselineStore.class);
+                assertThat(context.getBean(TrustEvaluator.class)).isInstanceOf(BehavioralIdentityTrustEvaluator.class);
+                assertThat(output.getAll()).contains("Spring Data Redis is not on the classpath")
+                    .doesNotContain("Failed to introspect meta-annotation @ConditionalOnClass");
             });
     }
 
@@ -413,7 +432,7 @@ class SentinelAutoConfigurationTest {
     void isolationForestLocalRetrainNotRegisteredWhenRegistryRefreshWired(@TempDir Path registryRoot) {
         new WebApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(SentinelAutoConfiguration.class, ModelRegistryAutoConfiguration.class))
-            .withUserConfiguration(TestObjectMapper.class)
+            .withUserConfiguration(TestJsonMapper.class)
             .withPropertyValues(
                 "ai.sentinel.enabled=true",
                 "ai.sentinel.isolation-forest.enabled=true",
@@ -430,7 +449,7 @@ class SentinelAutoConfigurationTest {
     void isolationForestLocalRetrainStillRegisteredWhenRefreshEnabledButRootUnset() {
         new WebApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(SentinelAutoConfiguration.class, ModelRegistryAutoConfiguration.class))
-            .withUserConfiguration(TestObjectMapper.class)
+            .withUserConfiguration(TestJsonMapper.class)
             .withPropertyValues(
                 "ai.sentinel.enabled=true",
                 "ai.sentinel.isolation-forest.enabled=true",
@@ -455,10 +474,10 @@ class SentinelAutoConfigurationTest {
     }
 
     @Configuration
-    static class TestObjectMapper {
+    static class TestJsonMapper {
         @Bean
-        ObjectMapper objectMapper() {
-            return new ObjectMapper();
+        JsonMapper objectMapper() {
+            return JsonMapper.builder().build();
         }
     }
 

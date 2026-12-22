@@ -1,7 +1,7 @@
 package dev.aisentinel.benchmark.compare;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,7 +18,7 @@ import java.util.TreeMap;
 
 final class ComparisonPolicy {
 
-    private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules();
+    private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final String SCHEMA_VERSION = "1";
 
     private final String schemaVersion;
@@ -125,7 +125,7 @@ final class ComparisonPolicy {
             Map<String, String> params = new TreeMap<>();
             JsonNode paramsNode = node.get("params");
             if (paramsNode != null && paramsNode.isObject()) {
-                paramsNode.fields().forEachRemaining(e -> params.put(e.getKey(), e.getValue().asText("")));
+                paramsNode.properties().forEach(e -> params.put(e.getKey(), e.getValue().asText("")));
             }
             return new MetricPolicy(family, benchmarkId, Map.copyOf(params), metric, direction, warn, regression, gateEligible);
         }

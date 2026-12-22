@@ -3,9 +3,9 @@
 Properties use Spring Boot relaxed binding (`ai.sentinel.*`, `aisentinel.trainer.*`). See **`SentinelProperties`** and **`TrainerProperties`** in the codebase for validation rules.
 
 **Operator deployment modes, MONITOR-first adoption, ENFORCE preconditions, and restart/cold-start:** [`deployment.md`](deployment.md).  
-Upgrade notes (**0.4.0 → 0.5.0**, and earlier **0.3.0 → 0.4.0** / **0.2.x → 0.3.0**): [`migration.md`](migration.md). Release notes: [`../CHANGELOG.md`](../CHANGELOG.md).
+Upgrade notes (**0.5.0 → 0.6.0**, and earlier lines): [`migration.md`](migration.md). Release notes: [`../CHANGELOG.md`](../CHANGELOG.md).
 
-Current packaging line is **0.5.0**. Previous published Maven Central line: **0.4.0** (tag `v0.4.0`). The japicmp API-compatibility baseline for **0.5.0** is **0.4.0**.
+Published Maven Central line: **0.5.0**. This checkout packages **0.6.0-SNAPSHOT**. The japicmp API-compatibility baseline for **0.6.0** is published **0.5.0**. Library defaults remain `ai.sentinel.mode=MONITOR`.
 
 This page is organized as:
 
@@ -409,7 +409,15 @@ Escalates (never relaxes) the anomaly `PolicyEngine` action using identity trust
 
 ### Redis and request-path budget
 
-Add `spring-boot-starter-data-redis` and `spring.data.redis.*` when using cluster quarantine read/write and/or cluster throttle. Quarantine write propagation runs **asynchronously** after local quarantine is applied; Redis failures do not roll back local quarantine. Cluster throttle uses a short-budget async Redis **INCR** + **EXPIRE** script; on timeout or error the check **allows** the request (fail-open) and local per-node throttling still applies afterward. The **filter thread** waits up to the configured throttle/quarantine timeout for the Redis future, so **Redis round-trip latency is part of the request-path budget** for that check.
+Add `spring-boot-starter-data-redis` and `spring.data.redis.*` when using cluster quarantine read/write, cluster throttle, or distributed identity trust. Connection host, port, database, URL, timeouts, pooling and TLS belong to Spring Boot's `spring.data.redis.*` namespace. AI-Sentinel-specific behaviour stays under `ai.sentinel.distributed.*` and `ai.sentinel.identity.trust.distributed.*`. Consumers should not duplicate the same Redis host/port under an AI-Sentinel property. Redis is optional: applications without the Redis starter and without a `StringRedisTemplate` keep in-memory state and do not open a Redis connection. Identity trust can be enabled without Redis classes on the classpath; distributed trust then stays local.
+
+Distributed trust requires a resolvable host `StringRedisTemplate`. If Spring Data Redis or the template is absent, an explicit distributed trust request logs a warning and uses local memory. With multiple templates select a primary. On failure or saturation (256 outstanding trust commands per store), updates fall back locally. The caller timeout does not cancel Redis I/O. Subsequent calls can resume shared access without restarting; late writes are possible and local observations are not reconciled.
+
+The starter uses Spring Data Redis over Lettuce. It injects the application `StringRedisTemplate` and does not create a second Redis client when the host already provides one. Quarantine and throttle values are decimal/numeric strings. Distributed trust baselines are JSON objects with the established field names `lastSeenMs`, `observationCount`, `lastEndpoint`, `lastHeaderFingerprintHash` and `lastIpBucket`; 0.6.0 reads those records with Jackson 3 and writes them through the existing Redis Lua `cjson` script.
+
+Supported and tested Redis servers for this candidate: pinned **Redis 7.4.11** (`redis:7.4.11-alpine`) as the documented baseline, plus a compatibility probe on **Redis 8.4** (`redis:8.4.10-alpine`). The minimum supported major remains Redis 7.x.
+
+Quarantine write propagation runs **asynchronously** after local quarantine is applied; Redis failures do not roll back local quarantine. Cluster throttle uses a short-budget async Redis **INCR** + **EXPIRE** script; on timeout or error the check **allows** the request (fail-open) and local per-node throttling still applies afterward. The **filter thread** waits up to the configured throttle/quarantine timeout for the Redis future, so **Redis round-trip latency is part of the request-path budget** for that check.
 
 #### Request-path Redis matrix (verified)
 
