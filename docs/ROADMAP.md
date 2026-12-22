@@ -1,10 +1,10 @@
 # Engineering, research and release roadmap
 
-**Status: agreed planning direction; implementation and release acceptance remain pending.**
+**Status: v0.6.0 packaging prepared for maintainer approval; publication remains pending.**
 
 This is the canonical forward roadmap supplied and approved by the maintainer. It supersedes older release-order proposals and the September 2026 local strategic tracker where they conflict. Existing engineering history and evidence remain unchanged.
 
-- Current repository packaging: **0.5.0**, inspected at `68c44ece45e90f5e74c0783c3df115e22e4f8d55`.
+- Current repository packaging: **0.6.0** prepared on this checkout. Published Maven Central line remains **0.5.0** until maintainer publication.
 - Immediate execution: [v0.6.0 work plan and tracker](releases/0.6.0/PLAN.md).
 - Release authorization: [v0.6.0 acceptance gates](releases/0.6.0/READINESS.md).
 - Publication preparation: [draft release notes](releases/0.6.0/RELEASE_NOTES_DRAFT.md).
@@ -12,7 +12,7 @@ This is the canonical forward roadmap supplied and approved by the maintainer. I
 
 ## Interpretation and change control
 
-The roadmap below preserves the agreed scope, release sequence, target windows and backlog mapping. Dates and effort estimates are planning targets, not delivery commitments. Proposed dependency versions (including Spring Boot 4.2.x) are **not a verified availability or support matrix**. R1–R3 must verify availability, Java 21 compatibility and vendor support, and record the selected versions before implementation. Do not silently substitute a target or advertise it as supported.
+The roadmap below preserves the agreed scope, release sequence, target windows and backlog mapping. Dates and effort estimates are planning targets, not delivery commitments. Selected v0.6.0 platform versions are recorded in the [release plan](releases/0.6.0/PLAN.md). Later-release targets remain unverified until those releases are implemented. Do not advertise a later target as supported before that verification.
 
 Existing capabilities listed under later releases are to be evaluated or extended, not presented as entirely new. No future capability is complete merely because it appears here. External participation is not promised. Research evidence, repository tests, partner evaluation and production adoption remain separate claims.
 
