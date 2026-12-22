@@ -133,7 +133,7 @@ Open `<output>/index.html` for human navigation. Machine success is
 | Input content identity | `eventsSha256` / `annotationsSha256` | Canonical corpus bytes |
 | Result family | `resultId` | Input-bound family id |
 | Concrete run | `evaluationRunId` | Configured evaluation identity |
-| Packaging software | `softwareVersion` | Current packaging identity, e.g. `0.6.0-SNAPSHOT` on this checkout. Historical 0.3.0 reference configuration is recorded separately. |
+| Packaging software | `softwareVersion` | Current packaging identity, e.g. `0.6.0` on this checkout. Historical 0.3.0 reference configuration is recorded separately. |
 | Reference configuration | `aiSentinelVersion` / `scorerVersion` / `policyVersion` | Historical reference package (`0.3.0`) |
 | Artifact bytes | per-file `sha256` + `sizeBytes` | Exact evidence file identity |
 

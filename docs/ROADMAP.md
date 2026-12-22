@@ -274,7 +274,7 @@ The following should remain unchanged unless a separately reviewed defect requir
 | Documentation consistency | PASS |
 | Independent release audit | PASS |
 
-**Estimated delivery:** 1–2 weeks with agent assistance, subject to migration findings.
+**Estimated delivery:** 1–2 weeks, subject to migration findings.
 
 ---
 

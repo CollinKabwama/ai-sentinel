@@ -2,7 +2,7 @@
 
 This guide covers upgrading from the published **0.5.0** line to **0.6.0**. Notes for **0.4.0 → 0.5.0**, **0.3.0 → 0.4.0**, **0.2.0 / unreleased 0.2.1 → 0.3.0**, and **0.1.0 → 0.2.0** remain below.
 
-**0.6.0-SNAPSHOT** is the unpublished candidate on this checkout. Published Maven Central line: **0.5.0** ([tag `v0.5.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.5.0), [Maven Central](https://central.sonatype.com/artifact/dev.aisentinel/ai-sentinel-spring-boot-starter/0.5.0)).
+This checkout packages **0.6.0** for maintainer release approval. It is not yet published. Published Maven Central line: **0.5.0** ([tag `v0.5.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.5.0), [Maven Central](https://central.sonatype.com/artifact/dev.aisentinel/ai-sentinel-spring-boot-starter/0.5.0)).
 
 **Recommended first deployment mode remains `MONITOR`.** Do not enable `ENFORCE` based on synthetic suites alone — see [`deployment.md`](deployment.md).
 
@@ -19,17 +19,44 @@ For the full user-facing change list, see the root [`CHANGELOG.md`](../CHANGELOG
 | Consumer | Required action |
 |----------|-----------------|
 | Spring Boot 3 / published **0.5.0** starter users | Stay on **0.5.0** until you can adopt Spring Boot 4.2.x. The 0.6.0 starter is not a drop-in for Boot 3. |
-| Spring Boot 4.2.x applications | Use the 0.6.0 candidate starter (source build until publication) and Java 21. |
+| Spring Boot 4.2.x applications | Use the 0.6.0 starter (source build until publication) and Java 21. |
 | Framework-independent `ai-sentinel-core` users | Java 21 remains the minimum. Public core scoring/policy APIs compared binary/source compatible with published 0.5.0. |
 | .NET reference client users | Build/test with .NET 10. The remote JSON contract is unchanged. |
-| Evaluation Kit / Level-1 users | Current checkout packaging identity is `0.6.0-SNAPSHOT`. Historical 0.3.0 reference configuration and detection baseline bytes are unchanged. |
+| Evaluation Kit / Level-1 users | Current checkout packaging identity is `0.6.0`. Historical 0.3.0 reference configuration and detection baseline bytes are unchanged. |
+
+### Supported platform matrix
+
+| Component | 0.5.0 published line | 0.6.0 release line |
+|-----------|----------------------|--------------------|
+| Java | 21 | 21 |
+| Spring Boot | 3.2.x | 4.2.x |
+| Spring Framework | 6.x | 7.x |
+| JSON | Jackson 2 | Jackson 3 internally; Jackson 2 retained for published 0.5.0 `ObjectMapper` constructors |
+| Redis | Optional Spring Data Redis | Optional Spring Data Redis 4 / Lettuce; 0.5.0 stored-state remains readable |
+| Kafka | Optional training export | Optional; Jackson 3 event serialization, existing schema preserved |
+| .NET reference client | .NET 8 | .NET 10 LTS |
+
+v0.6.0 provides the Spring Boot 4 starter. Spring Boot 3 consumers should remain on published **0.5.0** until their applications have migrated. Passing Java public API compatibility checks does not mean v0.6.0 supports Spring Boot 3 applications.
+
+### Maven coordinates
+
+Until Maven Central publication, install from this source tree:
+
+```xml
+<dependency>
+    <groupId>dev.aisentinel</groupId>
+    <artifactId>ai-sentinel-spring-boot-starter</artifactId>
+    <version>0.6.0</version>
+</dependency>
+```
 
 ### Platform floor
 
 - Java **21** retained.
-- Spring Boot **4.2.x**, Spring Framework **7.x**, Spring Security **7.x** (as managed by Boot 4.2.1 on this candidate).
-- Jackson 3 is the Spring Boot 4 MVC JSON stack and the internal trainer, benchmark, Kafka, registry, and Redis trust-baseline JSON implementation. The public `RemoteEvaluationClient` still accepts a Jackson 2 `ObjectMapper` for 0.5.0 binary compatibility. The starter keeps Jackson 2 on the classpath because Boot 4 no longer auto-configures a Jackson 2 mapper and published 0.5.0 constructors still accept `ObjectMapper`.
+- Spring Boot **4.2.x**, Spring Framework **7.x**, Spring Security **7.x** (as managed by Boot 4.2.1).
+- Jackson 3 is the Spring Boot 4 MVC JSON stack and the internal trainer, benchmark, Kafka, registry, and Redis trust-baseline JSON implementation. The public `RemoteEvaluationClient` still accepts a Jackson 2 `ObjectMapper` for 0.5.0 binary compatibility. The starter keeps Jackson 2 on the classpath because Boot 4 no longer auto-configures a Jackson 2 mapper and published 0.5.0 constructors still accept `ObjectMapper`. Host application `ObjectMapper` beans remain isolated from AI-Sentinel wire defaults.
 - Redis remains optional. Connection settings use `spring.data.redis.*`. Behavioural flags, key prefixes, TTLs and caller timeouts remain under `ai.sentinel.*`. Existing 0.5.0 trust-baseline JSON field names are unchanged; consumers do not need a stored-state migration. Identity trust can run in-memory without Redis classes on the classpath.
+- Kafka remains optional. Training export still uses the existing event schema. Broker unavailability degrades publication rather than changing scoring or enforcement.
 - .NET **10** LTS.
 
 Spring Boot 3 compatibility is a documented migration boundary. This release does not ship a second Boot 3 starter.
@@ -48,16 +75,24 @@ Against published **0.5.0**, japicmp reports PATCH for core and MINOR for the st
 
 No intentional `ai.sentinel.*` default, threshold, learning-policy, feature-schema version, MONITOR or ENFORCE semantic changes.
 
+### Consumer verification
+
+1. Confirm the application runs on Java 21 and Spring Boot 4.2.x.
+2. Start with `ai.sentinel.mode=MONITOR`.
+3. Confirm optional Redis and Kafka beans are absent unless those integrations are intentionally enabled.
+4. If Redis is enabled, confirm existing 0.5.0 trust and quarantine keys remain readable and that a process restart does not require a stored-state migration.
+5. If using the remote evaluation API, confirm existing request/response fixtures still succeed, including omitted booleans and additive unknown fields.
+6. .NET clients should rebuild against .NET 10 and the unchanged remote JSON contract.
+
 ### Rollback
 
-To roll back a 0.6.0 candidate deployment, restore the application to Spring Boot 3.2.x and published starter **0.5.0**. Do not leave a Boot 4 application on the 0.5.0 starter, or a Boot 3 application on the 0.6.0 starter. Historical evaluation evidence remains the 0.5.0/0.3.0 artifacts; do not rewrite frozen reference trees.
+To roll back a 0.6.0 deployment, restore the application to Spring Boot 3.2.x and published starter **0.5.0**. Do not leave a Boot 4 application on the 0.5.0 starter, or a Boot 3 application on the 0.6.0 starter. Historical evaluation evidence remains the 0.5.0/0.3.0 artifacts; do not rewrite frozen reference trees.
 
 ### Known limitations
 
 - 0.6.0 is not published. Maven Central consumers still install 0.5.0.
 - Redis Cluster, HA and rolling upgrades are not claimed.
 - A Redis caller timeout still returns without cancelling in-flight Lettuce I/O, matching the documented 0.5.0 contract.
-- Intermediate Spring Boot 3.5 / 4.0 checkpoints were used only as internal investigation targets; the candidate ships 4.2.1.
 
 ---
 

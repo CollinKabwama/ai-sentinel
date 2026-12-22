@@ -72,4 +72,4 @@ Opt-in engineering capability packaged in **0.4.0** (still available in **0.5.0*
 
 ## Versions
 
-Published Central release: **0.5.0** ([CHANGELOG](../CHANGELOG.md)). This checkout packages unpublished **0.6.0-SNAPSHOT**. Historical performance evidence belongs to the 0.3.0 line.
+Published Central release: **0.5.0** ([CHANGELOG](../CHANGELOG.md)). This checkout packages **0.6.0**, pending maintainer publication. Historical performance evidence belongs to the 0.3.0 line.
