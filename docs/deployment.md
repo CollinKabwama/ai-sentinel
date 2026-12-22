@@ -9,7 +9,7 @@ Property defaults (verified): `ai.sentinel.enabled=true`, `ai.sentinel.mode=MONI
 
 Bounded MONITOR-mode pilot evidence collection (local file sink; not a deployment): [`evaluation/MONITOR_MODE_PILOT.md`](evaluation/MONITOR_MODE_PILOT.md).
 
-Published Maven Central line: **0.5.0**. This checkout is the unpublished **0.6.0-SNAPSHOT** candidate on Spring Boot 4.2.x. Previous published lines remain documented in [`migration.md`](migration.md).
+Published Maven Central line: **0.5.0**. This checkout packages **0.6.0** on Spring Boot 4.2.x and is pending publication. Previous published lines remain documented in [`migration.md`](migration.md).
 
 Full property tables: [`configuration.md`](configuration.md). Upgrade from **0.5.0** to **0.6.0**: [`migration.md`](migration.md). Validation gates: [`testing.md`](testing.md). The demo application currently defaults to `ENFORCE` for demonstration; library and operator guidance remain MONITOR-first.
 Architecture (security model vs Java core vs current adapter) and observability: [`../ARCHITECTURE.md`](../ARCHITECTURE.md).

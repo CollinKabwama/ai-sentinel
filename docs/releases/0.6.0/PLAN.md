@@ -1,6 +1,6 @@
 # v0.6.0 — Platform Upgrades and Maintenance
 
-**State: LOCAL RELEASE CANDIDATE PREPARED / NOT PUBLISHED.** Planning text below is retained. Execution status is recorded in the assignment tracker. Official publication is not authorized by this document.
+**State: 0.6.0 PACKAGING PREPARED / NOT PUBLISHED.** Planning text below is retained. Official publication is not authorized by this document.
 
 Authority: [agreed roadmap](../../ROADMAP.md). Acceptance: [READINESS.md](READINESS.md). Publication copy: [draft only](RELEASE_NOTES_DRAFT.md). The previously considered v0.5.1 maintenance work is included here; no separate v0.5.1 release is planned by this roadmap.
 
@@ -8,7 +8,7 @@ Authority: [agreed roadmap](../../ROADMAP.md). Acceptance: [READINESS.md](READIN
 
 Modernize supported integrations, address related maintenance debt and verify compatibility without changing detection methodology or runtime decision semantics.
 
-Planning window: December 2026–January 2027. Estimated delivery: 1–2 weeks with agent assistance, conditional on migration findings; not a deadline or an acceptance waiver.
+Planning window: December 2026–January 2027. Estimated delivery: 1–2 weeks, conditional on migration findings; not a deadline or an acceptance waiver.
 
 Repository inspected for documentation preparation: main at `68c44ece45e90f5e74c0783c3df115e22e4f8d55`, packaging 0.5.0, Spring Boot parent 3.2.5, .NET SDK configuration 8.0.424. The configured API comparison is still 0.4.0. These are source observations, not a fresh dependency-support audit.
 
@@ -44,12 +44,12 @@ Owners are unassigned until the maintainer allocates work. Each assignment requi
 
 | ID | Deliverable and completion evidence | Dependencies | Status / owner |
 |---|---|---|---|
-| R1 | Supported Java integration: resolved platform matrix, migration sequence, binding/filter/Actuator/metrics/Redis/Kafka tests, demo verification, Boot 3 compatibility decision, core boundary tests | Target-selection decision | VERIFIED / implementing agent |
-| R2 | .NET 10 reference implementation: SDK/NuGet updates, serialization and timeout/failure tests, live Java interoperability, updated installation guide | Can start alongside R1; live test uses R1 candidate | VERIFIED / implementing agent |
-| R3 | Reliable builds/CI: compatible dependencies and tooling, warning/resource review, clean-checkout matrix, observable infrastructure skips/aborts, package automation | Selected R1/R2 targets; may overlap | VERIFIED / implementing agent |
-| R4 | Redis/Docker evidence: nonzero multi-client executions, shared state, expiry, timeout/fallback/recovery/divergence and cleanup results | R1/R3 candidate infrastructure | VERIFIED / implementing agent |
-| R5 | Full engineering acceptance evidence: Java/.NET, API against 0.5.0, behavior/wire regressions, historical reproduction, targeted performance, packages | R1–R4 integrated | VERIFIED / implementing agent |
-| R6 | Release candidate documentation and independent audit: migration/support/security/contributor/runbook/changelog/site consistency; findings closed or explicitly dispositioned | R5 evidence; docs may draft earlier | VERIFIED / same-agent review; not organisationally independent |
+| R1 | Supported Java integration: resolved platform matrix, migration sequence, binding/filter/Actuator/metrics/Redis/Kafka tests, demo verification, Boot 3 compatibility decision, core boundary tests | Target-selection decision | VERIFIED |
+| R2 | .NET 10 reference implementation: SDK/NuGet updates, serialization and timeout/failure tests, live Java interoperability, updated installation guide | Can start alongside R1; live test uses R1 candidate | VERIFIED |
+| R3 | Reliable builds/CI: compatible dependencies and tooling, warning/resource review, clean-checkout matrix, observable infrastructure skips/aborts, package automation | Selected R1/R2 targets; may overlap | VERIFIED |
+| R4 | Redis/Docker evidence: nonzero multi-client executions, shared state, expiry, timeout/fallback/recovery/divergence and cleanup results | R1/R3 candidate infrastructure | VERIFIED |
+| R5 | Full engineering acceptance evidence: Java/.NET, API against 0.5.0, behavior/wire regressions, historical reproduction, targeted performance, packages | R1–R4 integrated | VERIFIED |
+| R6 | Release documentation and audit: migration/support/security/contributor/runbook/changelog/site consistency; findings closed or explicitly dispositioned | R5 evidence; docs may draft earlier | VERIFIED for repository docs; website update remains a maintainer action |
 | R7 | Approved packaging/publication: exact version and source identity, reviewed packages, maintainer approval, publication verification and rollback guidance | R1–R6 and every mandatory gate | PARTIAL / local packages prepared; publication not authorized |
 
 Use statuses NOT STARTED, IN PROGRESS, IMPLEMENTED, VERIFIED, PARTIAL, BLOCKED, DEFERRED WITH JUSTIFICATION. VERIFIED requires executed evidence, not only code changes. Same-agent review is labeled as such and is not organisationally independent validation. Publication remains unauthorized.

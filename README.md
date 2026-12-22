@@ -32,7 +32,7 @@ Static rules and coarse rate limits miss gradual or identity-specific abuse by a
 
 Limitations and failure behavior: [`SECURITY.md`](SECURITY.md) and [`docs/deployment.md`](docs/deployment.md).
 
-Published Maven Central line: **0.5.0** (Spring Boot 3.2.x, .NET 8). This checkout is the **0.6.0-SNAPSHOT** release candidate for **Platform Upgrades and Maintenance**. It is not published. Candidate support: Java 21, Spring Boot 4.2.x / Spring Framework 7.x, .NET 10 LTS. See the [agreed roadmap](docs/ROADMAP.md), [migration guide](docs/migration.md) and [release plan](docs/releases/0.6.0/PLAN.md). Spring Boot 3 consumers remain on published **0.5.0**.
+This checkout packages **0.6.0** for **Platform Upgrades and Maintenance**. It is prepared for maintainer release approval and is **not yet published**. Until Maven Central publication, the current published line remains **0.5.0** (Spring Boot 3.2.x, .NET 8). Release support: Java 21, Spring Boot 4.2.x / Spring Framework 7.x, .NET 10 LTS. See the [roadmap](docs/ROADMAP.md), [migration guide](docs/migration.md) and [release notes](docs/releases/0.6.0/RELEASE_NOTES_DRAFT.md). Spring Boot 3 consumers remain on published **0.5.0**.
 
 ---
 
@@ -55,17 +55,17 @@ Component boundaries and data flow: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 **Prerequisites:** Java 21 (the supported and CI-tested JDK), Maven 3.8+, and Spring Boot **4.2.x** for the starter. Optional: Docker for Redis-backed tests; .NET 10 SDK for `dotnet/`.
 
-This 0.6.0 candidate is consumed from a local source build (`mvn clean install`) on Spring Boot 4.2.x:
+After publication, consume the 0.6.0 starter from Maven Central on Spring Boot 4.2.x. Until then, install from this source tree with `mvn clean install`:
 
 ```xml
 <dependency>
     <groupId>dev.aisentinel</groupId>
     <artifactId>ai-sentinel-spring-boot-starter</artifactId>
-    <version>0.6.0-SNAPSHOT</version>
+    <version>0.6.0</version>
 </dependency>
 ```
 
-The Java core remains independently usable as `dev.aisentinel:ai-sentinel-core:0.6.0-SNAPSHOT`. Spring Boot 3 is not a supported integration target for v0.6.0. Published **0.5.0** remains the historical Maven Central line for existing Boot 3 consumers; see [`docs/migration.md`](docs/migration.md).
+The Java core remains independently usable as `dev.aisentinel:ai-sentinel-core:0.6.0`. Spring Boot 3 is not a supported integration target for v0.6.0. Published **0.5.0** remains the Maven Central line for existing Boot 3 consumers until 0.6.0 is published; see [`docs/migration.md`](docs/migration.md). Redis and Kafka integrations are optional. Default library mode is `MONITOR`.
 
 Minimal configuration:
 

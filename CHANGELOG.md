@@ -8,40 +8,54 @@ for the published library line.
 
 ## [Unreleased]
 
-### Platform
+## [0.6.0]
+
+Release packaging prepared. The publication date will be recorded when the official tag and Maven Central publication complete. Until then, Maven Central continues to serve **0.5.0**.
+
+### Added
+
+- Native Spring Boot 4 starter with generated `ai.sentinel.*` configuration metadata.
+- Jackson 3 factories for the remote client, model registry and training transports, alongside the published Jackson 2 constructors.
+- Optional in-memory identity-trust operation when Spring Data Redis is absent.
+- Redis 8 compatibility coverage, 0.5.0 stored-state readability checks, and live Kafka publication/recovery verification.
+- Java/.NET live interoperability CI that fails if the live tests are skipped.
+
+### Changed
 
 - Upgraded the Spring integration from Spring Boot 3.2.5 to **4.2.1** (Spring Framework 7.1.1, Spring Security 7.2.1) while retaining Java 21.
 - Upgraded the ASP.NET Core reference client from .NET 8 to **.NET 10** (`net10.0`, SDK pin `10.0.405`).
-- Documented the Spring Boot 3 → Boot 4 migration boundary. Published **0.5.0** remains the Boot 3 line. This release does not add a second starter.
+- Migrated internal JSON processing to Jackson 3, including trainer, benchmark, Kafka, registry and Redis trust-baseline handling.
+- Redis test and Compose images are pinned to `redis:7.4.11-alpine`.
+- japicmp now compares against published **0.5.0**.
+- GitHub Actions checkout/setup/upload majors, Testcontainers 2 artifact names, Boot 4 `starter-webmvc` / `starter-jackson`, and JaCoCo 0.8.16.
+
+### Fixed
+
+- Restored the public `SentinelMetrics` auto-configuration return type after the Boot 4 metrics package move.
+- Ordered Sentinel auto-configuration after Boot 4 Micrometer auto-configuration so a `MeterRegistry` is available.
+- Restored remote JSON leniency on the Boot 4 Jackson 3 mapper only for the four evaluation wire DTOs.
+- Redis/Testcontainers suites fail CI when Docker is required and tests skip or execute zero cases.
+- Kit and Level-1 references retain 0.5.0 bytes. Current reports use the Maven build version; verification checks that field separately before comparing frozen digests.
 
 ### Compatibility
 
-- Retargeted japicmp from published 0.4.0 to published **0.5.0**.
-- Preserved the public `RemoteEvaluationClient` Jackson 2 `ObjectMapper` constructor for 0.5.0 binary compatibility.
-- Restored remote JSON leniency on the Boot 4 Jackson 3 mapper only for the four evaluation wire DTOs (unknown properties and omitted primitive booleans). Host application payloads keep Boot 4 defaults.
-- Public core API compared PATCH-compatible with published 0.5.0. The starter comparison is MINOR because of additive Jackson 3 factories and the optional in-memory identity-trust bean used when Spring Data Redis is absent. Scoring, features, learning, thresholds, MONITOR and ENFORCE semantics were not changed.
+- Spring Boot 3 applications are not a supported integration target for 0.6.0. Published **0.5.0** remains the Boot 3 line. This release does not add a second starter.
+- Public core API compared PATCH-compatible with published 0.5.0. The starter comparison is MINOR because of additive Jackson 3 factories and the optional in-memory identity-trust bean. Scoring, features, learning, thresholds, MONITOR and ENFORCE semantics were not changed.
+- Jackson 2 remains only for published 0.5.0 `ObjectMapper` constructors and the compatibility mapper bean. Host application JSON settings stay isolated from AI-Sentinel wire defaults.
+- Existing Redis stored-state field names and Kafka event schema are preserved.
 
-### Reliability and maintenance
+### Migration requirements
 
-- Redis/Testcontainers suites fail CI when Docker is required and tests skip or execute zero cases.
-- Redis caller-timeout coverage asserts the caller returns without waiting for blocked I/O. Underlying Lettuce cancellation remains unimplemented, matching the existing contract.
-- Restored `SentinelMetrics` bean return type and Boot 4 Micrometer auto-configuration ordering.
-- Kit and Level-1 references retain 0.5.0 bytes. Current reports use the Maven build version; verification checks that field separately before comparing frozen digests. Historical 0.3.0 detection and performance evidence trees are unchanged.
-- Generated Spring Boot configuration metadata for `ai.sentinel.*` so Boot 4 consumers receive property documentation from the starter JAR.
-- Migrated internal JSON processing to Jackson 3, including Redis trust-baseline deserialization. Jackson 2 remains only for published 0.5.0 `ObjectMapper` constructors and the compatibility mapper bean.
-- Identity trust now starts with in-memory baselines when Spring Data Redis is absent from the consumer classpath, including when distributed trust is enabled.
-- Pinned Redis test and Compose images to `redis:7.4.11-alpine` and added Redis 8.4 compatibility plus 0.5.0 stored-state readability checks.
-
-### Build and CI
-
-- Modernised GitHub Actions checkout/setup/upload majors and added a Java/.NET live interoperability job that fails on skipped live tests.
-- Testcontainers 2 artifact names, Boot 4 `starter-webmvc` / `starter-jackson`, and JaCoCo 0.8.16.
+- Spring Boot 3 users remain on **0.5.0** until they can adopt Spring Boot 4.2.x.
+- Spring Boot 4.2.x users adopt the 0.6.0 starter after publication, or build this checkout from source.
+- .NET client users move to the .NET 10 SDK.
+- Start with `MONITOR`. See [`docs/migration.md`](docs/migration.md).
 
 ### Documentation
 
-- Updated installation, contributor, security, testing, migration and .NET guidance for the 0.6.0 candidate.
+- Updated installation, contributor, security, testing, migration and .NET guidance for 0.6.0.
 - Clarified that `endpointEntropy` / `endpointConcentration` use a cumulative hashed endpoint histogram, not a recency window.
-- Recorded the agreed engineering/research roadmap and v0.6.0 preparation plan. This changelog does not announce a published 0.6.0 release.
+- Recorded the agreed engineering/research roadmap. This changelog does not announce a published 0.6.0 release.
 
 ## [0.5.0] — 2026-10-18
 
