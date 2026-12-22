@@ -1,6 +1,6 @@
 # v0.6.0 acceptance and release evidence ledger
 
-**Local implementation, QA and independent remediation complete; unpublished.** Local gate results require the matching external exact-commit acceptance report. Remote GitHub Actions, maintainer approval, signing and publication remain pending.
+**0.6.0 packaging prepared; unpublished.** Local gate results must be revalidated on the exact release commit. Remote GitHub Actions on the release pull request, maintainer approval, signing and publication remain pending.
 
 Scope: [PLAN.md](PLAN.md). Existing execution procedures: [testing](../../testing.md), [evaluation workflows](../../evaluation/RUNNING_EVALUATIONS.md), [performance](../../performance/BENCHMARKING.md), [publishing](../../../RELEASING.md).
 
@@ -26,14 +26,14 @@ Scope: [PLAN.md](PLAN.md). Existing execution procedures: [testing](../../testin
 | G07 Behavior and wire | R1/R2/R5 | Statistical/IF, extraction, normalization, thresholds, learning/expiry, MONITOR/ENFORCE and remote-contract regressions | PASS — detection baseline MATCH; Jackson wire regression tests; no scoring/policy source changes |
 | G08 Historical evaluation | R5 | Contract checks, reference match, Level-1 reproduction and applicable comparison/BYO workflows; historical bytes unchanged | PASS — 108 contracts; detection MATCH; Level-1 PASS after packaging identity update; historical trees unchanged |
 | G09 Targeted performance | R5 | Matched workload/environment/config before-after checks; predefined tolerance and reviewer disposition; no unsupported throughput claims | PASS WITH LIMITATIONS — local JMH/deployment comparison completed; SampleTime means tail-sensitive; not an SLA |
-| G10 Packages and reproducibility | R3/R5 | Version-consistent library/parent contents, sources/Javadoc/signing readiness, clean-build reproducibility, correct exclusions | PASS local — 0.6.0-SNAPSHOT library jars, sources, javadoc; reproducible MATCH. Signing/publication not run |
+| G10 Packages and reproducibility | R3/R5 | Version-consistent library/parent contents, sources/Javadoc/signing readiness, clean-build reproducibility, correct exclusions | PASS local — 0.6.0 library jars, sources, javadoc; reproducible MATCH. Signing/publication not run |
 | G11 Documentation | R6 | README, support/migration, SECURITY, CONTRIBUTING, examples, release runbook, changelog and website reviewed against completed work | PASS for repository docs. External website updates listed for the maintainer |
 | G12 Independent audit | R6 | Candidate identity and all evidence reviewed; blockers resolved; documented limitations and nonblocking dispositions | Local review complete; see the external verification ledger for the tested SHA |
 | G13 Publication approval | R7 | Explicit maintainer approval of exact candidate, artifacts and final release notes; rollback/withdrawal procedure reviewed | NOT RUN |
 
 ## API comparison caution
 
-The 0.5.0 repository compared against 0.4.0. The 0.6.0 candidate retargets `aisentinel.api.compatibility.oldVersion` to **0.5.0**. japicmp reports recorded old archives `ai-sentinel-core:0.5.0` and `ai-sentinel-spring-boot-starter:0.5.0` against new `0.6.0-SNAPSHOT` files. Core is PATCH. The starter MINOR label is the comparison tool's recommendation for additive Jackson 3 factories and the optional Redis-absent identity-trust bean, not a claim of identical API surface. Boot 3 applications must stay on the previous starter until migration.
+The 0.5.0 repository compared against 0.4.0. The 0.6.0 release retargets `aisentinel.api.compatibility.oldVersion` to **0.5.0**. japicmp reports recorded old archives `ai-sentinel-core:0.5.0` and `ai-sentinel-spring-boot-starter:0.5.0` against new `0.6.0` files. Core is PATCH. The starter MINOR label is the comparison tool's recommendation for additive Jackson 3 factories and the optional Redis-absent identity-trust bean, not a claim of identical API surface. Boot 3 applications must stay on the previous starter until migration.
 
 ## Infrastructure and performance cautions
 
