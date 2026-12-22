@@ -38,7 +38,7 @@ mvn -Papi-compatibility -pl ai-sentinel-core,ai-sentinel-spring-boot-starter -am
 ```
 
 CI runs this after the reactor verify. The baseline version is
-`aisentinel.api.compatibility.oldVersion` (currently **0.5.0** for the **0.6.0** candidate). The old artifacts must be the published Maven Central 0.5.0 libraries, not reactor-built copies of the current version.
+`aisentinel.api.compatibility.oldVersion` (currently **0.5.0** for the published **0.6.0** line). The old artifacts must be the published Maven Central 0.5.0 libraries, not reactor-built copies of the current version.
 Prior 0.2.0-era japicmp excludes were removed when the baseline was retargeted.
 
 Expected shape (approximate; confirm with the current reactor output of `mvn clean verify`):

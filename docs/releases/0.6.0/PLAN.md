@@ -1,6 +1,6 @@
 # v0.6.0 — Platform Upgrades and Maintenance
 
-**State: 0.6.0 PACKAGING PREPARED / NOT PUBLISHED.** Planning text below is retained. Official publication is not authorized by this document.
+**State: 0.6.0 PUBLISHED on 2026-12-21.** Planning text below is retained as historical release preparation. Official publication completed as tag [`v0.6.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.6.0).
 
 Authority: [agreed roadmap](../../ROADMAP.md). Acceptance: [READINESS.md](READINESS.md). Publication copy: [draft only](RELEASE_NOTES_DRAFT.md). The previously considered v0.5.1 maintenance work is included here; no separate v0.5.1 release is planned by this roadmap.
 
@@ -24,7 +24,7 @@ Excluded: new ML models, new default detection/learning methods, threshold chang
 
 ## Target-selection record
 
-Implementation date: 2026-12-19. Versions below are the candidate selections, verified by local builds. Maintainer publication approval remains pending.
+Implementation date: 2026-12-19. Versions below are the candidate selections, verified by local builds. Publication completed on 2026-12-21.
 
 | Component | Agreed proposed target | Selected version | Notes |
 |---|---|---|---|

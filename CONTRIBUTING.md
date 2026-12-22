@@ -90,7 +90,7 @@ If a maintainer designates an issue as **hotfix**, **security**, or **release-bl
 
 ### Releases
 
-Maintainers merge `dev` → `main` and tag releases (for example [`v0.5.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.5.0) after publication; previous [`v0.4.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.4.0)). After promoting a release, keep `dev` and `main` tips aligned. Contributors do not manage releases.
+Maintainers merge `dev` → `main` and tag releases (for example [`v0.6.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.6.0) after publication; previous [`v0.5.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.5.0)). After promoting a release, keep `dev` and `main` tips aligned. Contributors do not manage releases.
 
 ---
 

@@ -1,13 +1,13 @@
 # Engineering, research and release roadmap
 
-**Status: v0.6.0 packaging prepared for maintainer approval; publication remains pending.**
+**Status: v0.6.0 published on 2026-12-21.**
 
 This is the canonical forward roadmap supplied and approved by the maintainer. It supersedes older release-order proposals and the September 2026 local strategic tracker where they conflict. Existing engineering history and evidence remain unchanged.
 
-- Current repository packaging: **0.6.0** prepared on this checkout. Published Maven Central line remains **0.5.0** until maintainer publication.
-- Immediate execution: [v0.6.0 work plan and tracker](releases/0.6.0/PLAN.md).
-- Release authorization: [v0.6.0 acceptance gates](releases/0.6.0/READINESS.md).
-- Publication preparation: [draft release notes](releases/0.6.0/RELEASE_NOTES_DRAFT.md).
+- Current published release: **0.6.0** ([GitHub Release](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.6.0), [Maven Central starter](https://central.sonatype.com/artifact/dev.aisentinel/ai-sentinel-spring-boot-starter/0.6.0)).
+- Release record: [v0.6.0 work plan and tracker](releases/0.6.0/PLAN.md).
+- Acceptance evidence: [v0.6.0 acceptance gates](releases/0.6.0/READINESS.md).
+- Release notes: [v0.6.0 release notes](releases/0.6.0/RELEASE_NOTES_DRAFT.md).
 - Runtime documentation continues to describe shipped behavior, not these targets.
 
 ## Interpretation and change control
@@ -29,7 +29,7 @@ It incorporates the findings from the December 2026 Astra assessment, the three 
 | Release | Theme | Proposed timeline | Status |
 |---|---|---|---|
 | v0.5.0 | Existing framework and evaluation infrastructure | Released | Complete |
-| **v0.6.0** | Platform Upgrades and Maintenance | December 2026 – January 2027 | Immediate priority |
+| **v0.6.0** | Platform Upgrades and Maintenance | Published 2026-12-21 | Complete |
 | **v0.7.0** | Platform Modernisation and External Evaluation Readiness | January–February 2027 | Planned |
 | **v0.8.0** | Behavioural Intelligence and Research Integration | February–March 2027 | Planned |
 | **v0.9.0** | Advanced Machine Learning and Operational Validation | March–May 2027 | Proposed |

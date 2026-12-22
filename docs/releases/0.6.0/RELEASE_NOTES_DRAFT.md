@@ -1,6 +1,6 @@
 # AI-Sentinel v0.6.0 — Platform Upgrades and Maintenance
 
-**Prepared for maintainer approval — not published.** These notes describe the 0.6.0 packaging on this checkout. Official publication still requires maintainer approval, signing, Maven Central upload and a GitHub release. Until then, Maven Central continues to serve **0.5.0**.
+Published 2026-12-21. Tag [`v0.6.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.6.0). GitHub Release: [AI-Sentinel v0.6.0 — Platform Upgrades and Maintenance](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.6.0).
 
 ## Release overview
 
@@ -57,12 +57,12 @@ The ASP.NET Core reference client targets `net10.0`. The remote evaluation JSON 
 See [`docs/migration.md`](../../migration.md).
 
 1. Spring Boot 3 users remain on 0.5.0.
-2. Spring Boot 4.2.x users adopt the 0.6.0 starter after publication, or build this checkout from source.
+2. Spring Boot 4.2.x users adopt the published 0.6.0 starter and Java 21.
 3. .NET client users move to the .NET 10 SDK.
 4. Start with `MONITOR`.
 5. Do not rewrite frozen historical evaluation or performance evidence.
 
-Maven coordinates after publication:
+Maven coordinates:
 
 ```xml
 <dependency>
@@ -76,11 +76,10 @@ Maven coordinates after publication:
 
 Release packaging verification is recorded in the [acceptance ledger](READINESS.md). Historical detection counts remain restricted reference-corpus results, not operational efficacy.
 
-Expected library verification on this release line includes clean Java reactor tests, .NET 10 tests, live Java/.NET interoperability, Redis 7 and Redis 8 checks, live Kafka publication, japicmp against 0.5.0, 108 evaluation contract checks, detection baseline MATCH and Level-1 reproduction.
+Library verification on this release line included clean Java reactor tests, .NET 10 tests, live Java/.NET interoperability, Redis 7 and Redis 8 checks, live Kafka publication, japicmp against 0.5.0, 108 evaluation contract checks, detection baseline MATCH and Level-1 reproduction.
 
 ## Known limitations
 
-- 0.6.0 is unpublished until maintainer approval and Maven Central publication.
 - Redis Cluster, HA and rolling-deployment support are not claimed.
 - Full new performance baseline expansion remains scheduled for v0.7.0. Targeted local comparisons are not production SLAs.
 - The demo application YAML still defaults to `ENFORCE` for demonstration; library default and operator guidance remain `MONITOR`.
@@ -94,9 +93,9 @@ Expected library verification on this release line includes clean Java reactor t
 - [Deployment](../../deployment.md)
 - [Changelog](../../../CHANGELOG.md)
 - [Release procedure](../../../RELEASING.md)
+- [Maven Central starter](https://central.sonatype.com/artifact/dev.aisentinel/ai-sentinel-spring-boot-starter/0.6.0)
+- [GitHub Release](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.6.0)
 
 ## Out of scope
 
 No new ML models, dataset adapters, research-derived scoring defaults, feature-schema version change or enforcement capability. MONITOR remains the operational starting point.
-
-Publication date, final release tag and release URL: **pending maintainer publication**.

@@ -2,7 +2,7 @@
 
 This project publishes to the **Sonatype Central Portal** (not legacy OSSRH) using the `release` Maven profile and `org.sonatype.central:central-publishing-maven-plugin`.
 
-**Preparing v0.6.0:** follow the [release work plan](docs/releases/0.6.0/PLAN.md) and [acceptance gates](docs/releases/0.6.0/READINESS.md) before using the publication steps below. Those gates supplement this runbook; they do not authorize publication. This checkout packages **0.6.0**. Official publication, tagging and Maven Central upload remain pending maintainer approval. The japicmp baseline is published **0.5.0**.
+**Published v0.6.0:** tag [`v0.6.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.6.0) and Maven Central `0.6.0` were published on 2026-12-21. The publication steps below remain the runbook for later releases. After a later release is published, retarget the japicmp baseline when appropriate. The 0.6.0 comparison baseline was published **0.5.0**.
 
 **Published artifacts**
 
@@ -182,7 +182,7 @@ git tag -a v0.6.0 -m "Release 0.6.0"
 git push origin v0.6.0
 ```
 
-Commit the version bump on `main` if it is not already committed. Use the same version string you publish. Published Central line remains **0.5.0** until 0.6.0 is approved and published; previous published Central line is **0.4.0** (tag `v0.4.0`).
+Commit the version bump on `main` if it is not already committed. Use the same version string you publish. Published Central line is **0.6.0** (tag `v0.6.0`); previous published Central line is **0.5.0** (tag `v0.5.0`).
 
 ### 6. Bump to the next development version (optional)
 

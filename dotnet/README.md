@@ -41,7 +41,7 @@ Authoritative AI-Sentinel engine
 
 ## Version compatibility
 
-- Java host: **0.3.0** or later (**0.5.0** published; **0.6.0** preferred when building from this checkout). The remote JSON contract is unchanged.
+- Java host: **0.3.0** or later (**0.6.0** published; **0.5.0** remains the Boot 3 / .NET 8 line). The remote JSON contract is unchanged.
 - Target framework: `net10.0`. The .NET 8 reference implementation remains the published 0.5.0 client.
 - The client rejects responses with an unsupported `contractVersion` and ignores unknown additive fields. Contract notes: [`../docs/migration.md`](../docs/migration.md).
 
