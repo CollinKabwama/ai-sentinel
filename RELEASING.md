@@ -2,7 +2,7 @@
 
 This project publishes to the **Sonatype Central Portal** (not legacy OSSRH) using the `release` Maven profile and `org.sonatype.central:central-publishing-maven-plugin`.
 
-**Preparing v0.6.0:** follow the [release work plan](docs/releases/0.6.0/PLAN.md) and [acceptance gates](docs/releases/0.6.0/READINESS.md) before using the publication steps below. Those gates supplement this runbook; they do not authorize publication. This checkout packages **0.6.0-SNAPSHOT**. Official publication, tagging and Maven Central upload remain pending maintainer approval. The japicmp baseline is published **0.5.0**.
+**Preparing v0.6.0:** follow the [release work plan](docs/releases/0.6.0/PLAN.md) and [acceptance gates](docs/releases/0.6.0/READINESS.md) before using the publication steps below. Those gates supplement this runbook; they do not authorize publication. This checkout packages **0.6.0**. Official publication, tagging and Maven Central upload remain pending maintainer approval. The japicmp baseline is published **0.5.0**.
 
 **Published artifacts**
 
@@ -127,7 +127,7 @@ about to cut. Do not publish release notes that claim production-ready ENFORCE f
 
 ### 2. Set a non-SNAPSHOT version
 
-Central **release** publishing rejects `-SNAPSHOT` versions. Update the parent and every module parent reference to the release version (for this candidate: `0.6.0-SNAPSHOT` → `0.6.0`):
+Central **release** publishing rejects `-SNAPSHOT` versions. This checkout already packages `0.6.0`. If a later candidate still uses a SNAPSHOT, update the parent and every module parent reference:
 
 ```bash
 # Example with the versions plugin (adjust newVersion as needed):

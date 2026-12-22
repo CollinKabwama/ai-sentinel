@@ -5,7 +5,7 @@ Properties use Spring Boot relaxed binding (`ai.sentinel.*`, `aisentinel.trainer
 **Operator deployment modes, MONITOR-first adoption, ENFORCE preconditions, and restart/cold-start:** [`deployment.md`](deployment.md).  
 Upgrade notes (**0.5.0 → 0.6.0**, and earlier lines): [`migration.md`](migration.md). Release notes: [`../CHANGELOG.md`](../CHANGELOG.md).
 
-Published Maven Central line: **0.5.0**. This checkout packages **0.6.0-SNAPSHOT**. The japicmp API-compatibility baseline for **0.6.0** is published **0.5.0**. Library defaults remain `ai.sentinel.mode=MONITOR`.
+Published Maven Central line: **0.5.0**. This checkout packages **0.6.0**, pending publication. The japicmp API-compatibility baseline for **0.6.0** is published **0.5.0**. Library defaults remain `ai.sentinel.mode=MONITOR`.
 
 This page is organized as:
 

@@ -6,7 +6,7 @@ actuator **`/actuator/sentinel`**, Micrometer metrics, and optional Redis / Kafk
 
 Depends on **`ai-sentinel-core`**. Custom beans replace defaults via `@ConditionalOnMissingBean`.
 
-**Unpublished candidate:** `0.6.0-SNAPSHOT` for Java 21 and Spring Boot 4.2.x. Run `mvn clean install` from the repository root before using the [starter dependency](../README.md#quick-start). Spring Boot 3 users should remain on published **0.5.0** until [migration](../docs/migration.md). Default `ai.sentinel.mode` is **`MONITOR`**; set **`ENFORCE`** only after operator validation — see [`docs/deployment.md`](../docs/deployment.md).
+**Release packaging:** `0.6.0` for Java 21 and Spring Boot 4.2.x. This version is not yet published to Maven Central. Run `mvn clean install` from the repository root before using the [starter dependency](../README.md#quick-start). Spring Boot 3 users should remain on published **0.5.0** until [migration](../docs/migration.md). Default `ai.sentinel.mode` is **`MONITOR`**; set **`ENFORCE`** only after operator validation — see [`docs/deployment.md`](../docs/deployment.md).
 
 Candidate scorer validation/loading/evaluation/shadow/lifecycle types live in **`ai-sentinel-core`** and are packaged from **0.4.0** onward (**0.5.0** includes them plus the Evaluation Kit). Ordinary starter usage does **not** require configuring a candidate scorer, shadow scoring, or lifecycle governance. Lifecycle promotion does not rewire the starter's authoritative scorer (`PROMOTED != PRODUCTION DEPLOYED`).
 
