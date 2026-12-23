@@ -384,4 +384,6 @@ Canonical release-gate command and characterization inventory: [`docs/testing.md
 
 The system began as an **in-process** library (core engine, Spring Boot integration, Isolation Forest scoring, and operational hardening) and now includes **optional distributed** behavior: Redis-backed cluster quarantine and throttle, asynchronous training candidate export, the standalone **`ai-sentinel-trainer`** service, and filesystem model registry refresh on serving nodes. Earlier sketches assumed external ML stacks and a dashboard module; the **shipping** design uses an in-core Isolation Forest and Micrometer. Automated tests exercise distributed Redis paths where Docker is available; many suites use a **single JVM** per run.
 
-**Not** in the current codebase as first-class products: central hosted inference; managed S3 or Redis artifact registries.
+**Not** in the current codebase as first-class products: central hosted inference; managed S3 or Redis artifact registries; machine-identity classification; AI agent telemetry; Model Context Protocol adapters.
+
+Proposed evolution for identity classification and optional agent monitoring is documented separately in [`docs/architecture/identity-and-agent-security.md`](docs/architecture/identity-and-agent-security.md). That document is conceptual. It does not change the shipped architecture described here.

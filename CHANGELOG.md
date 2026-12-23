@@ -8,6 +8,10 @@ for the published library line.
 
 ## [Unreleased]
 
+### Documentation
+
+- Revised the forward roadmap for external evaluation readiness and planned machine-identity and AI agent security work. No runtime behavior, dependency versions, or published artifacts changed.
+
 ## [0.6.0] — 2026-12-21
 
 Platform upgrades and maintenance release. Published to Maven Central as `dev.aisentinel:ai-sentinel-spring-boot-starter:0.6.0` and `dev.aisentinel:ai-sentinel-core:0.6.0`. Tag [`v0.6.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.6.0).

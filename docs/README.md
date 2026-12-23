@@ -20,7 +20,12 @@ Each topic has one canonical document. Other documents should link to it rather 
 | Contributor workflow | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Release history | [`../CHANGELOG.md`](../CHANGELOG.md) |
 | Agreed engineering and research direction | [`ROADMAP.md`](ROADMAP.md) |
+| Proposed identity and agent architecture | [`architecture/identity-and-agent-security.md`](architecture/identity-and-agent-security.md) |
+| Agent security research agenda | [`research/agent-security-research-agenda.md`](research/agent-security-research-agenda.md) |
+| Workstream destinations after the roadmap revision | [`releases/WORKSTREAM_RECONCILIATION.md`](releases/WORKSTREAM_RECONCILIATION.md) |
 | v0.6.0 release record | [v0.6.0 plan](releases/0.6.0/PLAN.md) · [acceptance gates](releases/0.6.0/READINESS.md) · [release notes](releases/0.6.0/RELEASE_NOTES_DRAFT.md) |
+| Next planned releases | [v0.7.0 plan](releases/0.7.0/PLAN.md) · [v0.7.0 readiness](releases/0.7.0/READINESS.md) · [v0.8.0 plan](releases/0.8.0/PLAN.md) · [v0.8.0 readiness](releases/0.8.0/READINESS.md) |
+| Later release plans | [v0.9.0](releases/0.9.0/PLAN.md) · [v0.10.0](releases/0.10.0/PLAN.md) · [v0.11.0](releases/0.11.0/PLAN.md) · [v1.0.0 readiness](releases/1.0.0/READINESS.md) |
 | Maven Central publishing (maintainers) | [`../RELEASING.md`](../RELEASING.md) |
 
 ## Suggested reading order
