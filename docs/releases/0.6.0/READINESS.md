@@ -4,6 +4,8 @@
 
 Scope: [PLAN.md](PLAN.md). Existing execution procedures: [testing](../../testing.md), [evaluation workflows](../../evaluation/RUNNING_EVALUATIONS.md), [performance](../../performance/BENCHMARKING.md), [publishing](../../../RELEASING.md).
 
+**Precedence:** this ledger is the historical 0.6.0 acceptance record. Later-release planning windows are not used by the current [roadmap](../../ROADMAP.md).
+
 ## Evidence rules
 
 - Record candidate version/SHA, clean-tree state, environment/toolchains, exact command/configuration, exit, actual counts and report/artifact location for every run.

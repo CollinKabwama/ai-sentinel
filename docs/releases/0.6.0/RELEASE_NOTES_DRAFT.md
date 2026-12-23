@@ -78,6 +78,8 @@ Release packaging verification is recorded in the [acceptance ledger](READINESS.
 
 Library verification on this release line included clean Java reactor tests, .NET 10 tests, live Java/.NET interoperability, Redis 7 and Redis 8 checks, live Kafka publication, japicmp against 0.5.0, 108 evaluation contract checks, detection baseline MATCH and Level-1 reproduction.
 
+**Precedence:** these notes record the published 0.6.0 release. References to later work remain historically accurate for performance-baseline expansion, which is still allocated to v0.7.0. Current later-release themes are governed by [`docs/ROADMAP.md`](../../ROADMAP.md).
+
 ## Known limitations
 
 - Redis Cluster, HA and rolling-deployment support are not claimed.
