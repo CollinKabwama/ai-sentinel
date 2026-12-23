@@ -20,7 +20,7 @@ Each topic has one canonical document. Other documents should link to it rather 
 | Contributor workflow | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Release history | [`../CHANGELOG.md`](../CHANGELOG.md) |
 | Agreed engineering and research direction | [`ROADMAP.md`](ROADMAP.md) |
-| Next release preparation (planned, not shipped) | [v0.6.0 plan](releases/0.6.0/PLAN.md) · [acceptance gates](releases/0.6.0/READINESS.md) · [draft notes](releases/0.6.0/RELEASE_NOTES_DRAFT.md) |
+| v0.6.0 release record | [v0.6.0 plan](releases/0.6.0/PLAN.md) · [acceptance gates](releases/0.6.0/READINESS.md) · [release notes](releases/0.6.0/RELEASE_NOTES_DRAFT.md) |
 | Maven Central publishing (maintainers) | [`../RELEASING.md`](../RELEASING.md) |
 
 ## Suggested reading order
@@ -72,4 +72,4 @@ Opt-in engineering capability packaged in **0.4.0** (still available in **0.5.0*
 
 ## Versions
 
-Published Central release: **0.5.0** ([CHANGELOG](../CHANGELOG.md)). This checkout packages **0.6.0**, pending maintainer publication. Historical performance evidence belongs to the 0.3.0 line.
+Published Central release: **0.6.0** ([CHANGELOG](../CHANGELOG.md), [GitHub Release](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.6.0)). Historical performance evidence belongs to the 0.3.0 line.

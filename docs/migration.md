@@ -2,7 +2,7 @@
 
 This guide covers upgrading from the published **0.5.0** line to **0.6.0**. Notes for **0.4.0 → 0.5.0**, **0.3.0 → 0.4.0**, **0.2.0 / unreleased 0.2.1 → 0.3.0**, and **0.1.0 → 0.2.0** remain below.
 
-This checkout packages **0.6.0** for maintainer release approval. It is not yet published. Published Maven Central line: **0.5.0** ([tag `v0.5.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.5.0), [Maven Central](https://central.sonatype.com/artifact/dev.aisentinel/ai-sentinel-spring-boot-starter/0.5.0)).
+Published Maven Central line: **0.6.0** ([tag `v0.6.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.6.0), [Maven Central](https://central.sonatype.com/artifact/dev.aisentinel/ai-sentinel-spring-boot-starter/0.6.0)). Spring Boot 3 consumers remain on published **0.5.0** ([tag `v0.5.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.5.0), [Maven Central](https://central.sonatype.com/artifact/dev.aisentinel/ai-sentinel-spring-boot-starter/0.5.0)).
 
 **Recommended first deployment mode remains `MONITOR`.** Do not enable `ENFORCE` based on synthetic suites alone — see [`deployment.md`](deployment.md).
 
@@ -19,7 +19,7 @@ For the full user-facing change list, see the root [`CHANGELOG.md`](../CHANGELOG
 | Consumer | Required action |
 |----------|-----------------|
 | Spring Boot 3 / published **0.5.0** starter users | Stay on **0.5.0** until you can adopt Spring Boot 4.2.x. The 0.6.0 starter is not a drop-in for Boot 3. |
-| Spring Boot 4.2.x applications | Use the 0.6.0 starter (source build until publication) and Java 21. |
+| Spring Boot 4.2.x applications | Use the published 0.6.0 starter and Java 21. |
 | Framework-independent `ai-sentinel-core` users | Java 21 remains the minimum. Public core scoring/policy APIs compared binary/source compatible with published 0.5.0. |
 | .NET reference client users | Build/test with .NET 10. The remote JSON contract is unchanged. |
 | Evaluation Kit / Level-1 users | Current checkout packaging identity is `0.6.0`. Historical 0.3.0 reference configuration and detection baseline bytes are unchanged. |
@@ -40,7 +40,7 @@ v0.6.0 provides the Spring Boot 4 starter. Spring Boot 3 consumers should remain
 
 ### Maven coordinates
 
-Until Maven Central publication, install from this source tree:
+Install the published starter from Maven Central:
 
 ```xml
 <dependency>
@@ -90,7 +90,7 @@ To roll back a 0.6.0 deployment, restore the application to Spring Boot 3.2.x an
 
 ### Known limitations
 
-- 0.6.0 is not published. Maven Central consumers still install 0.5.0.
+- Spring Boot 3 consumers remain on published 0.5.0. The 0.6.0 starter requires Spring Boot 4.2.x.
 - Redis Cluster, HA and rolling upgrades are not claimed.
 - A Redis caller timeout still returns without cancelling in-flight Lettuce I/O, matching the documented 0.5.0 contract.
 

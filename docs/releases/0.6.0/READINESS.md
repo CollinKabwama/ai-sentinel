@@ -1,6 +1,6 @@
 # v0.6.0 acceptance and release evidence ledger
 
-**0.6.0 packaging prepared; unpublished.** Local gate results must be revalidated on the exact release commit. Remote GitHub Actions on the release pull request, maintainer approval, signing and publication remain pending.
+**0.6.0 published on 2026-12-21.** Tag [`v0.6.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.6.0). Maven Central coordinates: `dev.aisentinel:ai-sentinel:0.6.0`, `dev.aisentinel:ai-sentinel-core:0.6.0`, `dev.aisentinel:ai-sentinel-spring-boot-starter:0.6.0`. Historical gate records below are retained.
 
 Scope: [PLAN.md](PLAN.md). Existing execution procedures: [testing](../../testing.md), [evaluation workflows](../../evaluation/RUNNING_EVALUATIONS.md), [performance](../../performance/BENCHMARKING.md), [publishing](../../../RELEASING.md).
 
@@ -26,10 +26,10 @@ Scope: [PLAN.md](PLAN.md). Existing execution procedures: [testing](../../testin
 | G07 Behavior and wire | R1/R2/R5 | Statistical/IF, extraction, normalization, thresholds, learning/expiry, MONITOR/ENFORCE and remote-contract regressions | PASS — detection baseline MATCH; Jackson wire regression tests; no scoring/policy source changes |
 | G08 Historical evaluation | R5 | Contract checks, reference match, Level-1 reproduction and applicable comparison/BYO workflows; historical bytes unchanged | PASS — 108 contracts; detection MATCH; Level-1 PASS after packaging identity update; historical trees unchanged |
 | G09 Targeted performance | R5 | Matched workload/environment/config before-after checks; predefined tolerance and reviewer disposition; no unsupported throughput claims | PASS WITH LIMITATIONS — local JMH/deployment comparison completed; SampleTime means tail-sensitive; not an SLA |
-| G10 Packages and reproducibility | R3/R5 | Version-consistent library/parent contents, sources/Javadoc/signing readiness, clean-build reproducibility, correct exclusions | PASS local — 0.6.0 library jars, sources, javadoc; reproducible MATCH. Signing/publication not run |
+| G10 Packages and reproducibility | R3/R5 | Version-consistent library/parent contents, sources/Javadoc/signing readiness, clean-build reproducibility, correct exclusions | PASS — 0.6.0 library jars, sources, javadoc; reproducible MATCH. Official artifacts signed and published |
 | G11 Documentation | R6 | README, support/migration, SECURITY, CONTRIBUTING, examples, release runbook, changelog and website reviewed against completed work | PASS for repository docs. External website updates listed for the maintainer |
 | G12 Independent audit | R6 | Candidate identity and all evidence reviewed; blockers resolved; documented limitations and nonblocking dispositions | Local review complete; see the external verification ledger for the tested SHA |
-| G13 Publication approval | R7 | Explicit maintainer approval of exact candidate, artifacts and final release notes; rollback/withdrawal procedure reviewed | NOT RUN |
+| G13 Publication approval | R7 | Explicit maintainer approval of exact candidate, artifacts and final release notes; rollback/withdrawal procedure reviewed | PASS — published 2026-12-21 as `v0.6.0` |
 
 ## API comparison caution
 
@@ -50,13 +50,13 @@ Local comparisons use matched workloads in both execution orders; repeat an adve
 - [ ] Website matches the final supported matrix and evidence limitations.
 - [x] Candidate POMs/packages and .NET references use approved versions; library publishing excludes demo/trainer/benchmark.
 - [x] Source/Javadoc/package verification is complete; signing and publishing credentials are handled only by the authorized operator.
-- [ ] G01–G12 pass (or approved API migration is recorded); G13 publication approval recorded.
-- [ ] R7 operator records published artifact/tag identity and verification; immutable published versions are never overwritten.
+- [x] G01–G12 pass (or approved API migration is recorded); G13 publication approval recorded.
+- [x] R7 operator records published artifact/tag identity and verification; immutable published versions are never overwritten.
 
 ## Independent review and handoff
 
 Final review base: `6bea70b`. Record the exact integrated SHA, two clean builds, consumer tests and final-version rehearsal in the external acceptance package. Revalidate any subsequent release commit. Kit and Northgate corpus origins remain 0.5.0.
 
-Spring Boot 4 native completion notes: exclusive Boot 4.2.1 starter; no Boot 3 starter or dual implementation; configuration metadata packaged; independent consumers A–G executed locally. Publication is not authorized.
+Spring Boot 4 native completion notes: exclusive Boot 4.2.1 starter; no Boot 3 starter or dual implementation; configuration metadata packaged; independent consumers A–G executed locally. Publication completed on 2026-12-21.
 
 Release validation does not close `PILOT_EVIDENCE_REQUIRED`, prove detection efficacy or authorize production ENFORCE. External evidence remains a separate track.

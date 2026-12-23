@@ -8,9 +8,9 @@ for the published library line.
 
 ## [Unreleased]
 
-## [0.6.0]
+## [0.6.0] — 2026-12-21
 
-Release packaging prepared. The publication date will be recorded when the official tag and Maven Central publication complete. Until then, Maven Central continues to serve **0.5.0**.
+Platform upgrades and maintenance release. Published to Maven Central as `dev.aisentinel:ai-sentinel-spring-boot-starter:0.6.0` and `dev.aisentinel:ai-sentinel-core:0.6.0`. Tag [`v0.6.0`](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.6.0).
 
 ### Added
 
@@ -47,7 +47,7 @@ Release packaging prepared. The publication date will be recorded when the offic
 ### Migration requirements
 
 - Spring Boot 3 users remain on **0.5.0** until they can adopt Spring Boot 4.2.x.
-- Spring Boot 4.2.x users adopt the 0.6.0 starter after publication, or build this checkout from source.
+- Spring Boot 4.2.x users adopt the published 0.6.0 starter.
 - .NET client users move to the .NET 10 SDK.
 - Start with `MONITOR`. See [`docs/migration.md`](docs/migration.md).
 
@@ -55,7 +55,7 @@ Release packaging prepared. The publication date will be recorded when the offic
 
 - Updated installation, contributor, security, testing, migration and .NET guidance for 0.6.0.
 - Clarified that `endpointEntropy` / `endpointConcentration` use a cumulative hashed endpoint histogram, not a recency window.
-- Recorded the agreed engineering/research roadmap. This changelog does not announce a published 0.6.0 release.
+- Recorded the agreed engineering/research roadmap.
 
 ## [0.5.0] — 2026-10-18
 
