@@ -30,6 +30,8 @@ This is a volunteer-driven project; response times are best-effort, not an SLA.
 
 AI-Sentinel is an application/API-layer behavioral-risk evaluation framework for post-authentication traffic. It complements authentication, authorization, and infrastructure controls. It is **not** an identity provider, MFA system, WAF, SIEM, IAM product, or complete Zero Trust architecture.
 
+Published 0.6.0 does not provide AI agent enforcement, machine-identity classification, or Model Context Protocol protection. Those topics appear only as planned work in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
 Current deployable surfaces: the Java 21 decision core, the Spring Boot / Servlet starter, the optional authenticated remote evaluation API, and the ASP.NET Core reference client in [`dotnet/`](dotnet/) (a remote client, not a .NET detection engine).
 
 ---

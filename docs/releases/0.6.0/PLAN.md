@@ -4,6 +4,8 @@
 
 Authority: [agreed roadmap](../../ROADMAP.md). Acceptance: [READINESS.md](READINESS.md). Publication copy: [draft only](RELEASE_NOTES_DRAFT.md). The previously considered v0.5.1 maintenance work is included here; no separate v0.5.1 release is planned by this roadmap.
 
+**Precedence:** this file is the historical v0.6.0 release record. Later-release names and any planning windows below describe the plan as prepared for 0.6.0. The current forward sequence, including later-release themes, is governed by [`docs/ROADMAP.md`](../../ROADMAP.md). Historical dates in this record are retained.
+
 ## Objective and baseline
 
 Modernize supported integrations, address related maintenance debt and verify compatibility without changing detection methodology or runtime decision semantics.

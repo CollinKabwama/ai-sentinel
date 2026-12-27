@@ -34,6 +34,8 @@ Limitations and failure behavior: [`SECURITY.md`](SECURITY.md) and [`docs/deploy
 
 The current published release is **0.6.0** (**Platform Upgrades and Maintenance**, 2026-12-21). Release support: Java 21, Spring Boot 4.2.x / Spring Framework 7.x, .NET 10 LTS. See the [roadmap](docs/ROADMAP.md), [migration guide](docs/migration.md), [release notes](docs/releases/0.6.0/RELEASE_NOTES_DRAFT.md) and [GitHub Release](https://github.com/CollinKabwama/ai-sentinel/releases/tag/v0.6.0). Spring Boot 3 consumers remain on published **0.5.0**.
 
+The published 0.6.0 line evaluates post-authentication behavioral risk for authenticated identities. The approved forward roadmap extends that identity-centric objective to machine identities and AI agents. Those capabilities are planned, not shipped in 0.6.0. See the [roadmap](docs/ROADMAP.md) and [proposed identity architecture](docs/architecture/identity-and-agent-security.md).
+
 ---
 
 ## Modules
@@ -102,6 +104,7 @@ The library default is `MONITOR`. The demo `application.yaml` currently sets `ai
 | Testing and release gates | [`docs/testing.md`](docs/testing.md) |
 | Upgrading | [`docs/migration.md`](docs/migration.md) · [`CHANGELOG.md`](CHANGELOG.md) |
 | Scripts | [`scripts/README.md`](scripts/README.md) |
+| Engineering and research roadmap | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
 | Full documentation index | [`docs/README.md`](docs/README.md) |
 
 ---

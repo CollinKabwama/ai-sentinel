@@ -7,6 +7,10 @@ docs/*
 !docs/testing.md
 !docs/README.md
 !docs/ROADMAP.md
+!docs/architecture/
+!docs/architecture/**
+!docs/research/
+!docs/research/**
 !docs/releases/
 !docs/releases/**
 !docs/contracts/

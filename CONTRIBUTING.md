@@ -194,7 +194,8 @@ Python helpers (stdlib only): [`scripts/README.md`](scripts/README.md).
 - Ensure **`mvn clean verify`** passes from the repository root (the same gate CI runs).
 - If you change `dotnet/` or the shared Java/.NET wire fixtures in `dotnet/fixtures/`, also run **`dotnet test`** ([`dotnet/README.md`](dotnet/README.md)).
 - Update the canonical document for what changed (see [`docs/README.md`](docs/README.md)) — for example `docs/configuration.md` for properties or `ARCHITECTURE.md` for component boundaries — and link to it rather than copying explanations into several files.
-- Public documentation under `docs/` must live in an allowlisted tracked path such as `docs/contracts/`, `docs/evaluation/`, or `docs/performance/` (or be one of the existing top-level files listed in `docs/README.md`). Other new files under `docs/` are ignored by `.gitignore`; adding a new documentation area requires updating the `.gitignore` allowlist in the same PR.
+- Public documentation under `docs/` must live in an allowlisted tracked path such as `docs/contracts/`, `docs/evaluation/`, `docs/performance/`, `docs/architecture/`, `docs/research/`, or `docs/releases/` (or be one of the existing top-level files listed in `docs/README.md`). Other new files under `docs/` are ignored by `.gitignore`; adding a new documentation area requires updating the `.gitignore` allowlist in the same PR.
+- Forward release scope is governed by [`docs/ROADMAP.md`](docs/ROADMAP.md). Do not add calendar delivery dates to active roadmap sections.
 - For breaking or deprecated behavior, follow the sections above.
 
 ---
